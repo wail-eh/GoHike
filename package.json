@@ -1,0 +1,28 @@
+{
+  "name": "web-ex3",
+  "version": "1.0.0",
+  "description": "Web Technologies - Exercise 4",
+  "main": "src/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node ./dist/app.js",
+    "debug": "ts-node ./src/app.ts"
+  },
+  "author": "Maxim Van de Wynckel",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "ejs": "^3.1.6",
+    "express": "^4.17.1",
+    "express-session": "^1.17.2",
+    "express-validator": "^6.13.0"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.13",
+    "@types/express-session": "^1.17.4",
+    "@types/express-validator": "^3.0.0",
+    "@types/node": "^24.19.2",
+    "ts-node": "^10.4.0",
+    "tslib": "^2.3.1",
+    "typescript": "~5.9.3"
+  }
+}
