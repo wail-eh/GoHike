@@ -50,7 +50,7 @@
 			</tr>
 			
 			<tr>
-				<td>*First name:</td>
+				<td>First name:</td>
 				<td>
 					<input type="text" name="firstName" id="firstName" size="20" maxlength="20" value="<%= inputs.get('firstName') %>" />
 				</td>
@@ -62,7 +62,7 @@
 			</tr>
 			
 			<tr>
-				<td>*Last name:</td>
+				<td>Last name:</td>
 				<td>
 					<input type="text" name="lastName" id="lastName" size="20" maxlength="30" value="<%= inputs.get('lastName') %>" />
 				</td>
@@ -88,7 +88,7 @@
 			<tr>
 				<td>Gender:</td>
 				<td>
-					<input type="radio" name="gender" value="male" checked> Male
+					<input type="radio" name="gender" value="male" <%= inputs.get('gender') === 'male' ? 'checked' : '' %>> Male
 				</td>
 				<td>
 					<div id="genderError">
@@ -99,20 +99,20 @@
 			<tr>
 				<td></td>
 				<td>
-					<input type="radio" name="gender" value="female"> Female
+					<input type="radio" name="gender" value="female" <%= inputs.get('gender') === 'female' ? 'checked' : '' %>> Female
 				</td>
 				<td></td>
 			</tr>
 			<tr>
 				<td></td>
 				<td>
-					<input type="radio" name="gender" value="unspecified"> Unspecified
+					<input type="radio" name="gender" value="unspecified" <%= inputs.get('gender') === 'unspecified' ? 'checked' : '' %>> Unspecified
 				</td>
 				<td></td>
 			</tr>
 			
 			<tr>
-				<td>*Birthday:</td>
+				<td>Birthday:</td>
 				<td>
 					<input
 						type="date"

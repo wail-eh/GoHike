@@ -1,5 +1,5 @@
 import * as express from 'express';
-import { User } from '../models';
+import { NewUser, User, UserModel } from '../models';
 import { BaseController } from './base.controller';
 
 export class UserController extends BaseController {
@@ -8,14 +8,17 @@ export class UserController extends BaseController {
         super("/user");
     }
 
-    initializeRoutes(): void {
+    initializeRoutes() {
         this.router.get("/success", this.success.bind(this));
 
         this.router.get("/add", this.addGet.bind(this));
-        this.router.post("/add", this.addPost.bind(this));
+        // Forward failed database lookups to Express's error handler.
+        this.router.post("/add", (req, res, next) => {
+            this.addPost(req, res).catch(next);
+        });
     }
 
-    success(req: express.Request, res: express.Response): void {
+    success(req: express.Request, res: express.Response) {
         const user: User = (req.session as any).user;
         if (user) {
             // Render the success page
@@ -26,7 +29,7 @@ export class UserController extends BaseController {
         }
     }
 
-    addGet(req: express.Request, res: express.Response): void {
+    addGet(req: express.Request, res: express.Response) {
         console.log("GET request received for /add");
 
         const sessionData: any = req.session;
@@ -36,7 +39,7 @@ export class UserController extends BaseController {
         });
     }
 
-    addPost(req: express.Request, res: express.Response): void {
+    async addPost(req: express.Request, res: express.Response) {
         console.log("POST request received for /add");
 
         // Contains the errors found during validation
@@ -45,20 +48,18 @@ export class UserController extends BaseController {
 		// This way, when an error is found you only have to retype the wrong fields
 		const inputs = new Map<string, string>();
 
-        // Get the form field called "username" that was posted here
+        const userModel = new UserModel();
+
         const username: string = req.body.userName;
-        // User name is mandatory: first check whether it was given
         if (!this._isGiven(username)) {
-            // If an error occurs, put it in the "errors" datastructure
-            // The next line means we will dusplay "Please enter a username" in the HTML element called "userNameError"
             errors.set("userNameError", "Please enter a username.");
+        } else if (await userModel.findByUsername(username)) {
+            errors.set("userNameError", "This username is already taken.");
         } else {
-            // If a value was entered correctly, put it in the "inputs" datastructure
-            // In this case the value will be placed in the HTML input field "userName" because it was correct
             inputs.set("userName", username);
         }
 
-        // Password is mandatory: check if it was given
+        // Password is mandatory: check if it was given and if they match
 		const password: string = req.body.password;
 		const password2: string = req.body.password2;
         if (!this._isGiven(password)) {
@@ -69,46 +70,50 @@ export class UserController extends BaseController {
 		}
 		if (password !== password2) {
 			errors.set("password2Error", "Your passwords do not match!");
-		}
+        }
 
-        // Email field should be a valid email
+        // Email is mandatory: check if it was given, otherwise check if it is valid and unique
         const email: string = req.body.email;
-        if (!this._isEmailValid(email)) {
+        if (!this._isGiven(email)) {
             errors.set("emailError", "Please enter your email.");
+        } else if (!this._isEmailValid(email)) {
+            errors.set("emailError", "Please enter a valid email address.");
+        } else if (await userModel.findByEmail(email)) {
+            errors.set("emailError", "An account with this email already exists.");
         } else {
             inputs.set("email", email);
         }
 
-        // First name
-        const firstname: string = req.body.firstName;
-		if (!this._isGiven(firstname)) {
-			errors.set("firstNameError", "Please enter your first name.");
-        } else {
-			inputs.set("firstName", firstname);
+        // First name (optional)
+        const firstName: string = req.body.firstName;
+        if (this._isGiven(firstName)) {
+			inputs.set("firstName", firstName);
         }
 
-        // Last name
-        const lastname: string = req.body.lastName;
-        if (!this._isGiven(lastname)) {
-            errors.set("lastNameError", "Please enter your last name.");
-        } else {
-            inputs.set("lastName", lastname);
+        // Last name (optional)
+        const lastName: string = req.body.lastName;
+        if (this._isGiven(lastName)) {
+            inputs.set("lastName", lastName);
         }
 
-        // Gender
+        // Gender (optional): check if it is one of the allowed values, otherwise ignore it
         const gender: string = req.body.gender;
-        if (!this._isGiven(gender)) {
-            errors.set("genderError", "Please select your gender.");
-        } else {
-            inputs.set("gender", gender);
+        if (this._isGiven(gender)) {
+            if (["male", "female", "unspecified"].includes(gender)) {
+                inputs.set("gender", gender);
+            } else {
+                errors.set("genderError", "Please select one of the listed gender options.");
+            }
         }
 
-        // Birthday
+        // Birthday (optional): check if it is a valid date, otherwise ignore it
         const birthday: string = req.body.birthday;
-        if (!this._isGiven(birthday)) {
-            errors.set("birthdayError", "Please enter your birthday.");
-        } else {
-            inputs.set("birthday", birthday);
+        if (this._isGiven(birthday)) {
+            if (this._isValidDate(birthday)) {
+                inputs.set("birthday", birthday);
+            } else {
+                errors.set("birthdayError", "Please enter a valid birthday.");
+            }
         }
 		
         const sessionData: any = req.session;
@@ -120,14 +125,14 @@ export class UserController extends BaseController {
             sessionData.errors = {};
 			sessionData.inputs = {};
 			sessionData.user = {
-                firstname,
-                lastname,
+                firstName: firstName || null,
+                lastName: lastName || null,
                 username,
-                password,
+                passwordHash: password,
                 email,
                 gender,
-                birthday: new Date(birthday)
-            } as User;
+                birthday
+            } as NewUser;
 			res.redirect("success");
 		}
     }
@@ -139,10 +144,7 @@ export class UserController extends BaseController {
 	 * @returns {boolean} Valid or not
 	 */
 	private _isGiven(param: string): boolean {
-		if (param == null)
-			return false;
-		else
-			return param.trim().length > 0;
+		return typeof param === "string" && param.trim().length > 0;
 	}
 
     /**
@@ -152,9 +154,25 @@ export class UserController extends BaseController {
 	 * @returns {boolean} Valid or not
 	 */
 	private _isEmailValid(email: string): boolean {
-		const atIdx = email.indexOf("@");
-		const dotIdx = email.indexOf(".");
-		
-		return atIdx != -1 && dotIdx != -1 && dotIdx > atIdx;
+        // No, I did not write this regex, I am too sane for this. 
+        // Source: https://github.com/seanpmaxwell/ts-validators/blob/311c905740a6f3a546e19f1d390e8849f3886178/src/validators.ts#L5
+		return this._isGiven(email) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 	}
+
+    /**
+     * Check whether the birthday is a real date in YYYY-MM-DD format.
+     *
+     * @param {string} date Submitted date
+     * @returns {boolean} Valid or not
+     */
+    private _isValidDate(date: string): boolean {
+        // check if the date is a string and follows the YYYY-MM-DD format
+        if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+            return false;
+        }
+
+        // compare the dates after conversion to see if they match
+        const temp = new Date(`${date}T00:00:00.000Z`);
+        return temp.toISOString().slice(0, 10) === date;
+    }
 }

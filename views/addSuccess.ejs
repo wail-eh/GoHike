@@ -5,6 +5,6 @@
 	<title>User added - EX3</title>
 </head>
 <body>
-	<h1>Welcome <%= firstname + " " + lastname + " (" + username + ")" %>!</h1>
+	<h1>Welcome <%= firstName || '' %> <%= lastName || '' %> (<%= username %>)!</h1>
 </body>
 </html>
