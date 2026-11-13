@@ -1,5 +1,6 @@
 import * as express from 'express';
-import { NewUser, User, UserModel } from '../models';
+import * as argon2 from 'argon2'; // currently the strongest password hashing algorithm :D
+import { Gender, NewUser, UserModel } from '../models';
 import { BaseController } from './base.controller';
 
 export class UserController extends BaseController {
@@ -19,10 +20,10 @@ export class UserController extends BaseController {
     }
 
     success(req: express.Request, res: express.Response) {
-        const user: User = (req.session as any).user;
-        if (user) {
-            // Render the success page
-            res.render("addSuccess", user);
+        const registration = (req.session as any).registration;
+        if (registration) {
+            // confirmation WITHOUT keeping the password hash in the session
+            res.render("addSuccess", { ...registration });
         } else {
             // No user found, redirect to the addUser page
             res.redirect("add");
@@ -117,22 +118,34 @@ export class UserController extends BaseController {
         }
 		
         const sessionData: any = req.session;
+        // remove the old object because it can contain the password hash
+        delete sessionData.user;
 		if (errors.size > 0) {
 			sessionData.errors = Object.fromEntries(errors);
 			sessionData.inputs = Object.fromEntries(inputs);
 			res.redirect("add");
 		} else {
+            // hash the password and then create the user in the database
+            const passwordHash = await argon2.hash(password);
+            const newUser: NewUser = {
+                username: inputs.get("userName")!,
+                email: inputs.get("email")!,
+                passwordHash,
+                firstName: inputs.get("firstName"),
+                lastName: inputs.get("lastName"),
+                gender: inputs.get("gender") as Gender,
+                birthday: inputs.get("birthday")
+            };
+            const user = await userModel.create(newUser);
+
             sessionData.errors = {};
 			sessionData.inputs = {};
-			sessionData.user = {
-                firstName: firstName || null,
-                lastName: lastName || null,
-                username,
-                passwordHash: password,
-                email,
-                gender,
-                birthday
-            } as NewUser;
+            // this is just to display the confirmation page, not an authenticated session yet
+            sessionData.registration = {
+                username: user.username,
+                firstName: user.firstName,
+                lastName: user.lastName
+            };
 			res.redirect("success");
 		}
     }
@@ -167,12 +180,13 @@ export class UserController extends BaseController {
      */
     private _isValidDate(date: string): boolean {
         // check if the date is a string and follows the YYYY-MM-DD format
-        if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)
+            || date.startsWith("0000")) {
             return false;
         }
 
         // compare the dates after conversion to see if they match
         const temp = new Date(`${date}T00:00:00.000Z`);
-        return temp.toISOString().slice(0, 10) === date;
+        return !Number.isNaN(temp.getTime()) && temp.toISOString().slice(0, 10) === date;
     }
 }
