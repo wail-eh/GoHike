@@ -1,22 +1,18 @@
 <!DOCTYPE html>
 <html>
 <head>
-	<meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1">
-	<title>Add User - EX3</title>
+	<meta charset="UTF-8">
+	<title>Registration - GoHike</title>
 </head>
 <body>
-	<%
-	inputs = inputs || {};
-	errors = errors || {};
-	inputs = new Map(Object.entries(inputs));
-	errors = new Map(Object.entries(errors));
-	%>
-	<form action="add" method="POST">
+	<%- include('reuse/navigation') %>
+	<h1>Registration</h1>
+	<form action="/user/registration" method="POST">
 		<table>
 			<tr>
 				<td>*Username:</td>
 				<td>
-					<input type="text" name="userName" id="userName" size="20" maxlength="20" value="<%= inputs.get('userName') %>" />
+					<input type="text" name="userName" id="userName" size="20" maxlength="20" autocomplete="username" value="<%= inputs.get('userName') %>" />
 				</td>
 				<td>
 					<div id="userNameError">
@@ -28,7 +24,7 @@
 			<tr>
 				<td>*Password:</td>
 				<td>
-					<input type="password" name="password" id="password" size="20" maxlength="20" value="" />
+					<input type="password" name="password" id="password" size="20" autocomplete="new-password" value="" />
 				</td>
 				<td>
 					<div id="passwordError">
@@ -40,7 +36,7 @@
 			<tr>
 				<td>*Password (again):</td>
 				<td>
-					<input type="password" name="password2" id="password2" size="20" maxlength="20" value="" />
+					<input type="password" name="password2" id="password2" size="20" autocomplete="new-password" value="" />
 				</td>
 				<td>
 					<div id="password2Error">
@@ -129,10 +125,10 @@
 			</tr>
 
 			<tr>
-				<td><input type="submit" value="submit" /></td>
+				<td><input type="submit" value="Register" /></td>
 			</tr>
 		</table>	
 	</form>
-	<span style="font-size:smaller">Fields marked with * are mandatory</span>
+	<p>Fields marked with * are mandatory.</p>
 </body>
 </html>

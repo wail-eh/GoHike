@@ -1,5 +1,4 @@
 import * as express from 'express';
-import * as session from 'express-session';
 import { BaseController } from "./controllers/base.controller";
 import { UserController } from "./controllers/user.controller";
 import * as path from 'path';
@@ -33,14 +32,14 @@ export class App {
     }
 
     private _initializeMiddleware(): void {
-        this.app.set('view engine', 'ejs');
-        this.app.use(session({ 
-            secret: 'Maxim',
-            resave: true,
-            saveUninitialized: true
-        }));
+        this.app.set('view engine', 'ejs'); // use EJS for templates
         this.app.use(express.urlencoded({ extended: true }));
+        
+        // make the files in static folder accessible
         this.app.use(express.static(path.join(__dirname, "../static")));
+
+        // we display the home.ejs page when someone visits the homepage instead of index.html
+        this.app.get('/', (req, res) => res.render('home'));
     }
 
     public listen() {

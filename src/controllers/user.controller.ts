@@ -10,39 +10,27 @@ export class UserController extends BaseController {
     }
 
     initializeRoutes() {
-        this.router.get("/success", this.success.bind(this));
-
-        this.router.get("/add", this.addGet.bind(this));
+        this.router.get("/registration", this.registrationGet.bind(this));
         // Forward failed database lookups to Express's error handler.
-        this.router.post("/add", (req, res, next) => {
-            this.addPost(req, res).catch(next);
+        this.router.post("/registration", (req, res, next) => {
+            this.registrationPost(req, res).catch(next);
+        });
+        this.router.get('/login', this.loginGet.bind(this));
+        this.router.post('/login', (req, res, next) => {
+            this.loginPost(req, res).catch(next);
         });
     }
 
-    success(req: express.Request, res: express.Response) {
-        const registration = (req.session as any).registration;
-        if (registration) {
-            // confirmation WITHOUT keeping the password hash in the session
-            res.render("addSuccess", { ...registration });
-        } else {
-            // No user found, redirect to the addUser page
-            res.redirect("add");
-        }
-    }
-
-    addGet(req: express.Request, res: express.Response) {
-        console.log("GET request received for /add");
-
-        const sessionData: any = req.session;
-        res.render("addUser", {
-            errors: sessionData.errors,
-            inputs: sessionData.inputs
+    /** Display an empty registration form. */
+    registrationGet(req: express.Request, res: express.Response) {
+        res.render("registration", {
+            errors: new Map(),
+            inputs: new Map()
         });
     }
 
-    async addPost(req: express.Request, res: express.Response) {
-        console.log("POST request received for /add");
-
+    /** Validate registration and display either field errors or the account confirmation. */
+    async registrationPost(req: express.Request, res: express.Response) {
         // Contains the errors found during validation
 		const errors = new Map<string, string>();
 		// Contains the input values that validated correctly
@@ -117,13 +105,9 @@ export class UserController extends BaseController {
             }
         }
 		
-        const sessionData: any = req.session;
-        // remove the old object because it can contain the password hash
-        delete sessionData.user;
 		if (errors.size > 0) {
-			sessionData.errors = Object.fromEntries(errors);
-			sessionData.inputs = Object.fromEntries(inputs);
-			res.redirect("add");
+            // we just re-render the registration page with the errors and the valid inputs
+            res.status(400).render("registration", { errors, inputs });
 		} else {
             // hash the password and then create the user in the database
             const passwordHash = await argon2.hash(password);
@@ -138,16 +122,51 @@ export class UserController extends BaseController {
             };
             const user = await userModel.create(newUser);
 
-            sessionData.errors = {};
-			sessionData.inputs = {};
-            // this is just to display the confirmation page, not an authenticated session yet
-            sessionData.registration = {
+            // we pass only the confirmation fields to the view WITHOUT the password hash
+            res.render("registrationSuccess", {
                 username: user.username,
                 firstName: user.firstName,
                 lastName: user.lastName
-            };
-			res.redirect("success");
+            });
 		}
+    }
+
+    /** Display the login page. */
+    loginGet(req: express.Request, res: express.Response) {
+        res.render('login', { username: '', error: '', success: false });
+    }
+
+    /** Check the submitted credentials against the database. */
+    async loginPost(req: express.Request, res: express.Response) {
+        const username: string = req.body.userName;
+        const password: string = req.body.password;
+
+        // first we check if both fields are given, otherwise we return an error
+        if (!this._isGiven(username) || !this._isGiven(password)) {
+            res.status(400).render('login', {
+                username: this._isGiven(username) ? username : '',
+                error: 'Please enter your username and password.',
+                success: false
+            });
+            return;
+        }
+
+        // if the credentials match, we return a success message, otherwise we return an error
+        // TODO: implement sessions and redirect after successful login
+
+        const user = await new UserModel().findByUsername(username);
+        // do NOT re hash the password and compare it to the database, as it would be a different hash
+        // every time, instead, we use argon2's verify function to check if the password matches the hash
+        if (!user || !await argon2.verify(user.passwordHash, password)) {
+            res.status(401).render('login', {
+                username,
+                error: 'Invalid username or password.',
+                success: false
+            });
+            return;
+        }
+
+        res.render('login', { username: user.username, error: '', success: true });
     }
 
     /**
