@@ -12,6 +12,7 @@ export class GuideController extends BaseController {
         this.router.get("", (req, res, next) => {
             this.list(req, res).catch(next);
         });
+        this.router.get("/create", this.createGet.bind(this));
         this.router.get("/:id", (req, res, next) => {
             this.detail(req, res).catch(next);
         });
@@ -27,5 +28,12 @@ export class GuideController extends BaseController {
         const guideModel = new GuideModel();
         const guide = await guideModel.findById(req.params.id);
         res.json(guide);
+    }
+    
+    createGet(req: express.Request, res: express.Response) {
+        res.render("createGuide", {
+            errors: new Map(),
+            inputs: new Map()
+        });
     }
 }
