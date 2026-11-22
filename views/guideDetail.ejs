@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title><%= guide.title %> - GoHike</title>
+</head>
+<body>
+	<%- include('reuse/navigation') %>
+	<h1><%= guide.title %></h1>
+	<p>By <%= guide.authorUsername %> on <%= guide.createdAt.toLocaleDateString() %></p>
+	<p>
+		Location: <%= guide.location %><br>
+		Difficulty: <%= guide.difficulty %><br>
+		Estimated duration: <%= guide.durationMinutes %> minutes
+	</p>
+	<h2>Description</h2>
+	<p><%= guide.description %></p>
+	<a href="/guides">Back to all guides</a>
+</body>
+</html>

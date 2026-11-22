@@ -33,7 +33,7 @@ export class GuideController extends BaseController {
     async detail(req: express.Request, res: express.Response) {
         const guideModel = new GuideModel();
         const guide = await guideModel.findById(req.params.id);
-        res.json(guide);
+        res.render("guideDetail", { guide });
     }
 
     createGet(req: express.Request, res: express.Response) {
