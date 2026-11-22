@@ -27,7 +27,7 @@ export class GuideController extends BaseController {
     async list(req: express.Request, res: express.Response) {
         const guideModel = new GuideModel();
         const guides = await guideModel.findAll();
-        res.json(guides);
+        res.render("guideList", { guides });
     }
 
     async detail(req: express.Request, res: express.Response) {
