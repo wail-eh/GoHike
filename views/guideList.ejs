@@ -1,24 +1,34 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>Guides - GoHike</title>
 </head>
+
 <body>
 	<%- include('reuse/navigation') %>
-	<h1>Hiking guides</h1>
-	<ul>
-		<% guides.forEach(guide => { %>
-			<li>
-				<a href="/guides/<%= guide.id %>"><%= guide.title %></a>
-				<p>
-					Location: <%= guide.location %><br>
-					Difficulty: <%= guide.difficulty %><br>
-					Estimated duration: <%= guide.durationMinutes %> minutes
-				</p>
-			</li>
-		<% }) %>
-	</ul>
+		<h1>Hiking guides</h1>
+		<% if (guides.length===0) { %>
+			<p>No guides available yet.</p>
+			<a href="/guides/create">Create the first guide</a>
+			<% } else { %>
+				<ul>
+					<% guides.forEach(guide=> { %>
+						<li>
+							<a href="/guides/<%= guide.id %>">
+								<%= guide.title %>
+							</a>
+							<p>
+								Location: <%= guide.location %><br>
+								Difficulty: <%= guide.difficulty %><br>
+								Estimated duration: <%= guide.durationMinutes %> minutes
+							</p>
+						</li>
+						<% }) %>
+				</ul>
+				<% } %>
 </body>
+
 </html>
