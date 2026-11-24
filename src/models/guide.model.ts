@@ -40,7 +40,7 @@ export class GuideModel {
         const result = await pool.query<Guide>(
             `SELECT guides.*, users.username AS "authorUsername"
              FROM guides JOIN users ON guides."authorId" = users.id
-             WHERE guides.id = $1`,
+             WHERE guides.id::text = $1`,
             [id]
         );
         return result.rows[0] || null;
