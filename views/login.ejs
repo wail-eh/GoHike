@@ -10,19 +10,23 @@
     <% if (error) { %>
         <p role="alert"><%= error %></p>
     <% } %>
-    <% if (success) { %>
-        <p role="status">Your username and password are correct.</p>
+    <% if (loggedIn) { %>
+        <p role="status">You are logged in.</p>
+        <form action="/user/logout" method="POST">
+            <button type="submit">Log out</button>
+        </form>
+    <% } else { %>
+        <form action="/user/login" method="POST">
+            <p>
+                <label for="userName">Username:</label>
+                <input type="text" name="userName" id="userName" autocomplete="username" value="<%= username %>" required>
+            </p>
+            <p>
+                <label for="password">Password:</label>
+                <input type="password" name="password" id="password" autocomplete="current-password" required>
+            </p>
+            <button type="submit">Log in</button>
+        </form>
     <% } %>
-    <form action="/user/login" method="POST">
-        <p>
-            <label for="userName">Username:</label>
-            <input type="text" name="userName" id="userName" autocomplete="username" value="<%= username %>" required>
-        </p>
-        <p>
-            <label for="password">Password:</label>
-            <input type="password" name="password" id="password" autocomplete="current-password" required>
-        </p>
-        <button type="submit">Log in</button>
-    </form>
 </body>
 </html>
