@@ -3,6 +3,7 @@ import * as argon2 from 'argon2'; // currently the strongest password hashing al
 import { Gender, NewUser, UserModel } from '../models';
 import { BaseController } from './base.controller';
 import { requireLogin } from '../middleware/requireLogin';
+import { requireGuest } from '../middleware/requireGuest';
 
 export class UserController extends BaseController {
 
@@ -11,16 +12,16 @@ export class UserController extends BaseController {
     }
 
     initializeRoutes() {
-        this.router.get("/registration", this.registrationGet.bind(this));
+        this.router.get("/registration", requireGuest, this.registrationGet.bind(this));
         // Forward failed database lookups to Express's error handler.
-        this.router.post("/registration", (req, res, next) => {
+        this.router.post("/registration", requireGuest, (req, res, next) => {
             this.registrationPost(req, res).catch(next);
         });
-        this.router.get('/login', this.loginGet.bind(this));
-        this.router.post('/login', (req, res, next) => {
+        this.router.get('/login', requireGuest, this.loginGet.bind(this));
+        this.router.post('/login', requireGuest, (req, res, next) => {
             this.loginPost(req, res, next).catch(next);
         });
-        this.router.post('/logout', this.logout.bind(this));
+        this.router.post('/logout', requireLogin, this.logout.bind(this));
         // Example of using the requireLogin middleware to protect a route
         this.router.get('/account', requireLogin, (req, res, next) => {
             this.accountGet(req, res).catch(next);
@@ -141,18 +142,12 @@ export class UserController extends BaseController {
     loginGet(req: express.Request, res: express.Response) {
         res.render('login', {
             username: '',
-            error: '',
-            loggedIn: req.session.userId !== undefined
+            error: ''
         });
     }
 
     /** Check the credentials and save the user's UUID in a new session. */
     async loginPost(req: express.Request, res: express.Response, next: express.NextFunction) {
-        if (req.session.userId) {
-            res.redirect('/user/account');
-            return;
-        }
-
         const username: string = req.body.userName;
         const password: string = req.body.password;
 
@@ -160,8 +155,7 @@ export class UserController extends BaseController {
         if (!this._isGiven(username) || !this._isGiven(password)) {
             res.status(400).render('login', {
                 username: this._isGiven(username) ? username : '',
-                error: 'Please enter your username and password.',
-                loggedIn: false
+                error: 'Please enter your username and password.'
             });
             return;
         }
@@ -172,8 +166,7 @@ export class UserController extends BaseController {
         if (!user || !await argon2.verify(user.passwordHash, password)) {
             res.status(401).render('login', {
                 username,
-                error: 'Invalid username or password.',
-                loggedIn: false
+                error: 'Invalid username or password.'
             });
             return;
         }
@@ -206,7 +199,7 @@ export class UserController extends BaseController {
                 return;
             }
             res.clearCookie('gohike.sid', { path: '/' });
-            res.redirect('/user/login');
+            res.redirect('/');
         });
     }
 
