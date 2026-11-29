@@ -1,8 +1,10 @@
 <header class="site-header">
     <nav class="navigation" aria-label="Main navigation">
         <a class="home-link" href="/">Home</a>
+        <a class="navigation-link" href="/guides">Guides</a>
         <div class="navigation-actions">
             <% if (loggedIn) { %>
+                <a class="navigation-link" href="/guides/create">New guide</a>
                 <form action="/user/logout" method="POST">
                     <button class="button button-small" type="submit">Log out</button>
                 </form>

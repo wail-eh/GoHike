@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>New guide - GoHike</title>
+	<link rel="stylesheet" href="/css/guides.css">
+</head>
+<body>
+	<%- include('reuse/navigation') %>
+	<h1>Create a new guide</h1>
+	<form action="/guides/create" method="POST">
+		<table>
+			<tr>
+				<td>*Title:</td>
+				<td>
+					<input type="text" name="title" id="title" maxlength="100" value="<%= inputs.get('title') %>" />
+				</td>
+				<td>
+					<div id="titleError">
+						<%= errors.get("titleError") %>
+					</div>
+				</td>
+			</tr>
+
+			<tr>
+				<td>*Description:</td>
+				<td>
+					<textarea name="description" id="description" rows="6" cols="40"><%= inputs.get('description') %></textarea>
+				</td>
+				<td>
+					<div id="descriptionError">
+						<%= errors.get("descriptionError") %>
+					</div>
+				</td>
+			</tr>
+
+			<tr>
+				<td>*Location:</td>
+				<td>
+					<input type="text" name="location" id="location" maxlength="100" value="<%= inputs.get('location') %>" />
+				</td>
+				<td>
+					<div id="locationError">
+						<%= errors.get("locationError") %>
+					</div>
+				</td>
+			</tr>
+
+			<tr>
+				<td>*Difficulty:</td>
+				<td>
+					<select name="difficulty" id="difficulty">
+						<option value="">-- choose --</option>
+						<option value="easy" <%= inputs.get('difficulty') === 'easy' ? 'selected' : '' %>>Easy</option>
+						<option value="moderate" <%= inputs.get('difficulty') === 'moderate' ? 'selected' : '' %>>Moderate</option>
+						<option value="hard" <%= inputs.get('difficulty') === 'hard' ? 'selected' : '' %>>Hard</option>
+					</select>
+				</td>
+				<td>
+					<div id="difficultyError">
+						<%= errors.get("difficultyError") %>
+					</div>
+				</td>
+			</tr>
+
+			<tr>
+				<td>*Estimated duration (minutes):</td>
+				<td>
+					<input type="number" name="durationMinutes" id="durationMinutes" min="1" value="<%= inputs.get('durationMinutes') %>" />
+				</td>
+				<td>
+					<div id="durationMinutesError">
+						<%= errors.get("durationMinutesError") %>
+					</div>
+				</td>
+			</tr>
+
+			<tr>
+				<td><input type="submit" value="Create guide" /></td>
+			</tr>
+		</table>
+	</form>
+	<p>Fields marked with * are mandatory.</p>
+</body>
+</html>

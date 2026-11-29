@@ -1,0 +1,115 @@
+import * as express from 'express';
+import { GuideModel } from '../models';
+import { BaseController } from './base.controller';
+import { requireLogin } from '../middleware/requireLogin';
+
+export class GuideController extends BaseController {
+
+    constructor() {
+        super("/guides");
+    }
+
+    initializeRoutes() {
+        this.router.get("", (req, res, next) => {
+            this.list(req, res).catch(next);
+        });
+        this.router.get("/create", requireLogin, this.createGet.bind(this));
+        this.router.post("/create", requireLogin, (req, res, next) => {
+            this.createPost(req, res).catch(next);
+        });
+        this.router.get("/:id", (req, res, next) => {
+            this.detail(req, res).catch(next);
+        });
+    }
+
+    async list(req: express.Request, res: express.Response) {
+        const guideModel = new GuideModel();
+        const guides = await guideModel.findAll();
+        res.render("guideList", { guides });
+    }
+
+    async detail(req: express.Request, res: express.Response) {
+        const guideModel = new GuideModel();
+        const guide = await guideModel.findById(req.params.id);
+        if (!guide) {
+            res.status(404).render("guideNotFound");
+            return;
+        }
+        res.render("guideDetail", { guide });
+    }
+
+    createGet(req: express.Request, res: express.Response) {
+        res.render("createGuide", {
+            errors: new Map(),
+            inputs: new Map()
+        });
+    }
+
+    async createPost(req: express.Request, res: express.Response) {
+        const errors = new Map<string, string>();
+        const inputs = new Map<string, string>();
+
+        const title: string = req.body.title;
+        if (!this._isGiven(title)) {
+            errors.set("titleError", "Please enter a title.");
+        } else if (title.trim().length > 100) {
+            errors.set("titleError", "The title can be at most 100 characters.");
+        } else {
+            inputs.set("title", title.trim());
+        }
+
+        const description: string = req.body.description;
+        if (!this._isGiven(description)) {
+            errors.set("descriptionError", "Please enter a description.");
+        } else {
+            inputs.set("description", description.trim());
+        }
+
+        const location: string = req.body.location;
+        if (!this._isGiven(location)) {
+            errors.set("locationError", "Please enter a location.");
+        } else if (location.trim().length > 100) {
+            errors.set("locationError", "The location can be at most 100 characters.");
+        } else {
+            inputs.set("location", location.trim());
+        }
+
+        const difficulty: string = req.body.difficulty;
+        if (!["easy", "moderate", "hard"].includes(difficulty)) {
+            errors.set("difficultyError", "Please choose a difficulty.");
+        } else {
+            inputs.set("difficulty", difficulty);
+        }
+
+        const durationMinutes: string = req.body.durationMinutes;
+        const duration = Number(durationMinutes);
+        if (!this._isGiven(durationMinutes)) {
+            errors.set("durationMinutesError", "Please enter the estimated duration.");
+        } else if (!Number.isInteger(duration) || duration <= 0) {
+            errors.set("durationMinutesError", "The duration must be a whole number of minutes, greater than 0.");
+        } else {
+            inputs.set("durationMinutes", durationMinutes);
+        }
+
+        if (errors.size > 0) {
+            res.status(400).render("createGuide", { errors, inputs });
+            return;
+        }
+
+        const guideModel = new GuideModel();
+        const id = await guideModel.create({
+            authorId: req.session.userId!,
+            title: inputs.get("title")!,
+            description: inputs.get("description")!,
+            location: inputs.get("location")!,
+            difficulty: inputs.get("difficulty")!,
+            durationMinutes: duration
+        });
+
+        res.redirect(`/guides/${id}`);
+    }
+
+    private _isGiven(param: string): boolean {
+        return typeof param === "string" && param.trim().length > 0;
+    }
+}
