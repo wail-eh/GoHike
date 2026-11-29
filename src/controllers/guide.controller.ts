@@ -1,9 +1,7 @@
 import * as express from 'express';
 import { GuideModel } from '../models';
 import { BaseController } from './base.controller';
-
-//TODO: take the author from the session once login and sessions are finished
-const TEMP_AUTHOR_ID = '11111111-1111-1111-1111-111111111111';
+import { requireLogin } from '../middleware/requireLogin';
 
 export class GuideController extends BaseController {
 
@@ -15,8 +13,8 @@ export class GuideController extends BaseController {
         this.router.get("", (req, res, next) => {
             this.list(req, res).catch(next);
         });
-        this.router.get("/create", this.createGet.bind(this));
-        this.router.post("/create", (req, res, next) => {
+        this.router.get("/create", requireLogin, this.createGet.bind(this));
+        this.router.post("/create", requireLogin, (req, res, next) => {
             this.createPost(req, res).catch(next);
         });
         this.router.get("/:id", (req, res, next) => {
@@ -100,7 +98,7 @@ export class GuideController extends BaseController {
 
         const guideModel = new GuideModel();
         const id = await guideModel.create({
-            authorId: TEMP_AUTHOR_ID,
+            authorId: req.session.userId!,
             title: inputs.get("title")!,
             description: inputs.get("description")!,
             location: inputs.get("location")!,
