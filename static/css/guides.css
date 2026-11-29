@@ -1,0 +1,60 @@
+body {
+    font-family: Arial, sans-serif;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 1rem;
+    line-height: 1.5;
+}
+
+nav a {
+    margin-right: 1rem;
+}
+
+h1 {
+    color: #2f6b3a;
+}
+
+ul {
+    list-style: none;
+    padding: 0;
+}
+
+li {
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+li a {
+    font-size: 1.2rem;
+    font-weight: bold;
+}
+
+input,
+textarea,
+select {
+    width: 100%;
+    padding: 0.4rem;
+    box-sizing: border-box;
+}
+
+form div {
+    color: #c0392b;
+}
+
+.description {
+    white-space: pre-line;
+}
+
+@media (max-width: 600px) {
+    table,
+    tr,
+    td {
+        display: block;
+    }
+
+    td {
+        padding: 0.2rem 0;
+    }
+}
