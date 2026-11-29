@@ -1,0 +1,15 @@
+<header class="site-header">
+    <nav class="navigation" aria-label="Main navigation">
+        <a class="home-link" href="/">Home</a>
+        <div class="navigation-actions">
+            <% if (loggedIn) { %>
+                <form action="/user/logout" method="POST">
+                    <button class="button button-small" type="submit">Log out</button>
+                </form>
+            <% } else { %>
+                <a class="navigation-link" href="/user/login">Log in</a>
+                <a class="button button-small" href="/user/registration">Registration</a>
+            <% } %>
+        </div>
+    </nav>
+</header>
