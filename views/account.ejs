@@ -2,15 +2,26 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>My account - GoHike</title>
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
     <%- include('reuse/navigation') %>
-    <h1>My account</h1>
-    <p>Username: <%= username %></p>
-    <p>Email: <%= email %></p>
-    <form action="/user/logout" method="POST">
-        <button type="submit">Log out</button>
-    </form>
+    <main class="page-main">
+        <section class="content-card">
+            <h1>My account</h1>
+            <dl class="account-details">
+                <div>
+                    <dt>Username</dt>
+                    <dd><%= username %></dd>
+                </div>
+                <div>
+                    <dt>Email</dt>
+                    <dd><%= email %></dd>
+                </div>
+            </dl>
+        </section>
+    </main>
 </body>
 </html>

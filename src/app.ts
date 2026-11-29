@@ -65,6 +65,12 @@ export class App {
         // make the files in static folder accessible
         this.app.use(express.static(path.join(__dirname, "../static")));
 
+        // we make the login state available to EJS pages so that we can show the session state
+        this.app.use((req, res, next) => {
+            res.locals.loggedIn = (req.session.userId !== undefined);
+            next();
+        });
+
         // we display the home.ejs page when someone visits the homepage instead of index.html
         this.app.get('/', (req, res) => res.render('home'));
     }

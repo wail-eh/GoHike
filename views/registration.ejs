@@ -1,134 +1,72 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>Registration - GoHike</title>
+	<link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
 	<%- include('reuse/navigation') %>
-	<h1>Registration</h1>
-	<form action="/user/registration" method="POST">
-		<table>
-			<tr>
-				<td>*Username:</td>
-				<td>
-					<input type="text" name="userName" id="userName" size="20" maxlength="20" autocomplete="username" value="<%= inputs.get('userName') %>" />
-				</td>
-				<td>
-					<div id="userNameError">
-						<%= errors.get("userNameError") %>
+	<main class="auth-main">
+		<section class="auth-card auth-card-wide" aria-labelledby="registrationTitle">
+			<div class="card-heading">
+				<p class="brand-name">GoHike</p>
+				<h1 id="registrationTitle">Create your account</h1>
+				<p class="card-description">Fill in the form below</p>
+			</div>
+			<p class="required-note">Fields marked with * are mandatory</p>
+			<form class="auth-form" action="/user/registration" method="POST">
+				<div class="registration-fields">
+					<div class="form-field">
+						<label for="userName">Username *</label>
+						<input type="text" name="userName" id="userName" maxlength="20" autocomplete="username" value="<%= inputs.get('userName') %>" aria-invalid="<%= errors.has('userNameError') %>" aria-describedby="userNameError" required>
+						<p class="field-error" id="userNameError" role="alert"><%= errors.get('userNameError') %></p>
 					</div>
-				</td>
-			</tr>
-			
-			<tr>
-				<td>*Password:</td>
-				<td>
-					<input type="password" name="password" id="password" size="20" autocomplete="new-password" value="" />
-				</td>
-				<td>
-					<div id="passwordError">
-						<%= errors.get("passwordError") %>
+					<div class="form-field">
+						<label for="email">Email address *</label>
+						<input type="email" name="email" id="email" autocomplete="email" value="<%= inputs.get('email') %>" aria-invalid="<%= errors.has('emailError') %>" aria-describedby="emailError" required>
+						<p class="field-error" id="emailError" role="alert"><%= errors.get('emailError') %></p>
 					</div>
-				</td>
-			</tr>
-			
-			<tr>
-				<td>*Password (again):</td>
-				<td>
-					<input type="password" name="password2" id="password2" size="20" autocomplete="new-password" value="" />
-				</td>
-				<td>
-					<div id="password2Error">
-						<%= errors.get("password2Error") %>
+					<div class="form-field">
+						<label for="password">Password *</label>
+						<input type="password" name="password" id="password" autocomplete="new-password" aria-invalid="<%= errors.has('passwordError') %>" aria-describedby="passwordError" required>
+						<p class="field-error" id="passwordError" role="alert"><%= errors.get('passwordError') %></p>
 					</div>
-				</td>
-			</tr>
-			
-			<tr>
-				<td>First name:</td>
-				<td>
-					<input type="text" name="firstName" id="firstName" size="20" maxlength="20" value="<%= inputs.get('firstName') %>" />
-				</td>
-				<td>
-					<div id="firstNameError">
-						<%= errors.get("firstNameError") %>
+					<div class="form-field">
+						<label for="password2">Confirm password *</label>
+						<input type="password" name="password2" id="password2" autocomplete="new-password" aria-invalid="<%= errors.has('password2Error') %>" aria-describedby="password2Error" required>
+						<p class="field-error" id="password2Error" role="alert"><%= errors.get('password2Error') %></p>
 					</div>
-				</td>
-			</tr>
-			
-			<tr>
-				<td>Last name:</td>
-				<td>
-					<input type="text" name="lastName" id="lastName" size="20" maxlength="30" value="<%= inputs.get('lastName') %>" />
-				</td>
-				<td>
-					<div id="lastNameError">
-						<%= errors.get("lastNameError") %>
+					<div class="form-field">
+						<label for="firstName">First name</label>
+						<input type="text" name="firstName" id="firstName" maxlength="20" autocomplete="given-name" value="<%= inputs.get('firstName') %>" aria-describedby="firstNameError">
+						<p class="field-error" id="firstNameError" role="alert"><%= errors.get('firstNameError') %></p>
 					</div>
-				</td>
-			</tr>
-			
-			<tr>
-				<td>*E-mail address:</td>
-				<td>
-					<input type="email" name="email" id="email" value="<%= inputs.get('email') %>" />
-				</td>
-				<td>
-					<div id="emailError">
-						<%= errors.get("emailError") %>
+					<div class="form-field">
+						<label for="lastName">Last name</label>
+						<input type="text" name="lastName" id="lastName" maxlength="30" autocomplete="family-name" value="<%= inputs.get('lastName') %>" aria-describedby="lastNameError">
+						<p class="field-error" id="lastNameError" role="alert"><%= errors.get('lastNameError') %></p>
 					</div>
-				</td>
-			</tr>
-			
-			<tr>
-				<td>Gender:</td>
-				<td>
-					<input type="radio" name="gender" value="male" <%= inputs.get('gender') === 'male' ? 'checked' : '' %>> Male
-				</td>
-				<td>
-					<div id="genderError">
-						<%= errors.get("genderError") %>
+					<fieldset class="form-field" aria-describedby="genderError">
+						<legend>Gender</legend>
+						<div class="radio-group">
+							<label class="radio-option"><input type="radio" name="gender" value="male" <%= inputs.get('gender') === 'male' ? 'checked' : '' %>> Male</label>
+							<label class="radio-option"><input type="radio" name="gender" value="female" <%= inputs.get('gender') === 'female' ? 'checked' : '' %>> Female</label>
+							<label class="radio-option"><input type="radio" name="gender" value="unspecified" <%= inputs.get('gender') === 'unspecified' ? 'checked' : '' %>> Unspecified</label>
+						</div>
+						<p class="field-error" id="genderError" role="alert"><%= errors.get('genderError') %></p>
+					</fieldset>
+					<div class="form-field">
+						<label for="birthday">Birthday</label>
+						<input type="date" name="birthday" id="birthday" autocomplete="bday" value="<%= inputs.get('birthday') %>" aria-invalid="<%= errors.has('birthdayError') %>" aria-describedby="birthdayError">
+						<p class="field-error" id="birthdayError" role="alert"><%= errors.get('birthdayError') %></p>
 					</div>
-				</td>
-			</tr>
-			<tr>
-				<td></td>
-				<td>
-					<input type="radio" name="gender" value="female" <%= inputs.get('gender') === 'female' ? 'checked' : '' %>> Female
-				</td>
-				<td></td>
-			</tr>
-			<tr>
-				<td></td>
-				<td>
-					<input type="radio" name="gender" value="unspecified" <%= inputs.get('gender') === 'unspecified' ? 'checked' : '' %>> Unspecified
-				</td>
-				<td></td>
-			</tr>
-			
-			<tr>
-				<td>Birthday:</td>
-				<td>
-					<input
-						type="date"
-						name="birthday"
-						id="birthday"
-						value="<%= inputs.get('birthday') %>"
-					/>
-				</td>
-				<td>
-					<div id="birthdayError">
-						<%= errors.get("birthdayError") %>
-					</div>
-				</td>
-			</tr>
-
-			<tr>
-				<td><input type="submit" value="Register" /></td>
-			</tr>
-		</table>	
-	</form>
-	<p>Fields marked with * are mandatory.</p>
+				</div>
+				<button class="button button-full" type="submit">Create account</button>
+			</form>
+			<p class="card-footer">Already have an account? <a href="/user/login">Log in</a></p>
+		</section>
+	</main>
 </body>
 </html>
