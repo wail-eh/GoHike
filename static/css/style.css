@@ -1,0 +1,364 @@
+/* define the 4 colors we will use across the site */
+:root {
+    --forest: #1F3A30;
+    --green: #284A3D;
+    --paper: #F7F6F2;
+    --ink: #1F2A24;
+}
+
+/* 
+make all elements box-sizing: border-box 
+this makes it easier to reason about the size of elements because 
+it includes padding + border in the element's total width and height 
+while the default would have added padding + border to the width and height   
+*/
+* {
+    box-sizing: border-box;
+}
+
+/*
+make the body a vertical flexbox container so page sections stack from top to bottom
+also remove the default margin and we fill the viewport height so
+that the login card can be centered vertically on the page
+*/
+body {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--forest);
+    color: var(--ink);
+    font-family: Arial;
+}
+
+/* link style */
+a {
+    color: var(--forest);
+}
+
+/* button and input style */
+button, input {
+    font: inherit;
+}
+
+.site-header {
+    background-color: var(--paper);
+}
+
+/* 
+the navigation bar is a horizontal flexbox with space between the home link and the account actions
+we also add padding so that the links are not right up against the edges of the screen
+*/
+.navigation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px;
+}
+
+/* remove the underline */
+.home-link {
+    font-weight: bold;
+    text-decoration: none;
+}
+
+/* the account actions are also a horizontal flexbox (with a small gap between the links) */
+.navigation-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* the login button is an ellipse shaped button, we also want the gap between the log in and registration button to be consistent on mobile */
+.navigation-link {
+    padding: 10px 12px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.navigation-link:hover {
+    background-color: var(--green);
+    color: var(--paper);
+}
+
+/* shared buttons style */
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 12px 24px;
+    border: 0;
+    border-radius: 999px;
+    background-color: var(--forest);
+    color: var(--paper);
+    font-weight: bold;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.button:hover {
+    background-color: var(--green);
+}
+
+/* the buttons in the header are smaller than the form buttons */
+.button-small {
+    min-height: 42px;
+    padding: 10px 12px;
+    font-size: 14px;
+}
+
+.button-full {
+    width: 100%;
+}
+
+/* the main area fills the space below the header and centers the card */
+.auth-main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+}
+
+/* give the cards the same background, padding and rounded corners */
+.auth-card, .content-card {
+    width: 100%;
+    padding: 28px 24px;
+    border-radius: 18px;
+    background-color: var(--paper);
+}
+
+.auth-card {
+    max-width: 460px;
+}
+
+.auth-card-wide {
+    max-width: 680px;
+}
+
+.card-heading {
+    margin-bottom: 28px;
+    text-align: center;
+}
+
+.brand-name {
+    margin: 0 0 12px;
+    color: var(--forest);
+    font-weight: bold;
+}
+
+h1 {
+    margin: 0 0 12px;
+    font-size: 28px;
+}
+
+.card-description {
+    margin: 0;
+    color: var(--green);
+}
+
+/* stack the fields with a gap between them, the media query rearranges registration on wider screens */
+.auth-form, .registration-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* let the fields shrink when there isn't much room */
+.form-field {
+    min-width: 0;
+}
+
+/* put the label above each field */
+.form-field > label, .form-field > legend {
+    display: block;
+    margin-bottom: 8px;
+    padding: 0;
+    color: var(--forest);
+    font-size: 14px;
+    font-weight: bold;
+}
+
+/* make the inputs fill their field */
+.form-field > input {
+    width: 100%;
+    min-height: 48px;
+    padding: 11px 14px;
+    border: 1px solid var(--green);
+    border-radius: 10px;
+    background-color: var(--paper);
+    color: var(--ink);
+}
+
+/* use a thicker border when the server marks a field as invalid */
+.form-field > input[aria-invalid="true"] {
+    border: 2px solid var(--ink);
+}
+
+/* remove the default box around the gender options */
+fieldset.form-field {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+/* keep the radio options in a row and let them wrap if they don't fit */
+.radio-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    min-height: 48px;
+}
+
+.radio-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+/* draw the radio buttons in our colors and thicken the ring when selected */
+.radio-option input {
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    border: 1px solid var(--forest);
+    border-radius: 50%;
+    background-color: var(--paper);
+}
+
+.radio-option input:checked {
+    border-width: 5px;
+}
+
+.required-note {
+    margin: 0 0 20px;
+    color: var(--green);
+    font-size: 13px;
+}
+
+.field-error {
+    margin: 6px 0 0;
+    color: var(--forest);
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.form-error {
+    margin: 0 0 24px;
+    padding: 12px 16px;
+    border: 1px solid var(--ink);
+    border-radius: 10px;
+    font-weight: bold;
+}
+
+/* hide the space for errors when there is no message */
+.field-error:empty,
+.form-error:empty {
+    display: none;
+}
+
+.card-footer {
+    margin: 24px 0 0;
+    font-size: 14px;
+    text-align: center;
+}
+
+.card-footer a {
+    font-weight: bold;
+}
+
+/* center the home and account content and limit how wide it can get */
+.page-main {
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 32px 16px;
+}
+
+.content-card p {
+    margin: 0;
+}
+
+.account-details {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin: 28px 0 0;
+}
+
+.account-details dt {
+    color: var(--green);
+    font-size: 14px;
+    font-weight: bold;
+}
+
+/* long email wrap inside the card */
+.account-details dd {
+    margin: 4px 0 0;
+    overflow-wrap: anywhere;
+}
+
+.confirmation {
+    text-align: center;
+}
+
+.confirmation p {
+    margin: 0 0 24px;
+}
+
+/* give PCs more space and place two registration fields in each row */
+@media (min-width: 601px) {
+    .navigation {
+        padding: 16px 48px;
+    }
+
+    .home-link {
+        font-size: 24px;
+    }
+
+    .navigation-actions {
+        gap: 12px;
+    }
+
+    .navigation-link {
+        padding: 10px 16px;
+    }
+
+    .button-small {
+        padding: 10px 20px;
+    }
+
+    .auth-main {
+        padding: 40px 24px;
+    }
+
+    .auth-card, .content-card {
+        padding: 40px;
+    }
+
+    h1 {
+        font-size: 34px;
+    }
+
+    .registration-fields {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .registration-fields > .form-field {
+        flex: 1 1 45%;
+    }
+
+    .page-main {
+        padding: 64px 24px;
+    }
+}

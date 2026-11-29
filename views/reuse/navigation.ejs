@@ -1,7 +1,17 @@
-<nav>
-    <a href="/">Home</a>
-    <a href="/guides">Guides</a>
-    <a href="/guides/create">New guide</a>
-    <a href="/user/registration">Register</a>
-    <a href="/user/login">Log in</a>
-</nav>
+<header class="site-header">
+    <nav class="navigation" aria-label="Main navigation">
+        <a class="home-link" href="/">Home</a>
+        <a class="navigation-link" href="/guides">Guides</a>
+        <div class="navigation-actions">
+            <% if (loggedIn) { %>
+                <a class="navigation-link" href="/guides/create">New guide</a>
+                <form action="/user/logout" method="POST">
+                    <button class="button button-small" type="submit">Log out</button>
+                </form>
+            <% } else { %>
+                <a class="navigation-link" href="/user/login">Log in</a>
+                <a class="button button-small" href="/user/registration">Registration</a>
+            <% } %>
+        </div>
+    </nav>
+</header>

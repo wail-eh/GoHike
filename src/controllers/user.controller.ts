@@ -2,6 +2,8 @@ import * as express from 'express';
 import * as argon2 from 'argon2'; // currently the strongest password hashing algorithm :D
 import { Gender, NewUser, UserModel } from '../models';
 import { BaseController } from './base.controller';
+import { requireLogin } from '../middleware/requireLogin';
+import { requireGuest } from '../middleware/requireGuest';
 
 export class UserController extends BaseController {
 
@@ -10,14 +12,19 @@ export class UserController extends BaseController {
     }
 
     initializeRoutes() {
-        this.router.get("/registration", this.registrationGet.bind(this));
+        this.router.get("/registration", requireGuest, this.registrationGet.bind(this));
         // Forward failed database lookups to Express's error handler.
-        this.router.post("/registration", (req, res, next) => {
+        this.router.post("/registration", requireGuest, (req, res, next) => {
             this.registrationPost(req, res).catch(next);
         });
-        this.router.get('/login', this.loginGet.bind(this));
-        this.router.post('/login', (req, res, next) => {
-            this.loginPost(req, res).catch(next);
+        this.router.get('/login', requireGuest, this.loginGet.bind(this));
+        this.router.post('/login', requireGuest, (req, res, next) => {
+            this.loginPost(req, res, next).catch(next);
+        });
+        this.router.post('/logout', requireLogin, this.logout.bind(this));
+        // Example of using the requireLogin middleware to protect a route
+        this.router.get('/account', requireLogin, (req, res, next) => {
+            this.accountGet(req, res).catch(next);
         });
     }
 
@@ -133,11 +140,14 @@ export class UserController extends BaseController {
 
     /** Display the login page. */
     loginGet(req: express.Request, res: express.Response) {
-        res.render('login', { username: '', error: '', success: false });
+        res.render('login', {
+            username: '',
+            error: ''
+        });
     }
 
-    /** Check the submitted credentials against the database. */
-    async loginPost(req: express.Request, res: express.Response) {
+    /** Check the credentials and save the user's UUID in a new session. */
+    async loginPost(req: express.Request, res: express.Response, next: express.NextFunction) {
         const username: string = req.body.userName;
         const password: string = req.body.password;
 
@@ -145,14 +155,10 @@ export class UserController extends BaseController {
         if (!this._isGiven(username) || !this._isGiven(password)) {
             res.status(400).render('login', {
                 username: this._isGiven(username) ? username : '',
-                error: 'Please enter your username and password.',
-                success: false
+                error: 'Please enter your username and password.'
             });
             return;
         }
-
-        // if the credentials match, we return a success message, otherwise we return an error
-        // TODO: implement sessions and redirect after successful login
 
         const user = await new UserModel().findByUsername(username);
         // do NOT re hash the password and compare it to the database, as it would be a different hash
@@ -160,13 +166,54 @@ export class UserController extends BaseController {
         if (!user || !await argon2.verify(user.passwordHash, password)) {
             res.status(401).render('login', {
                 username,
-                error: 'Invalid username or password.',
-                success: false
+                error: 'Invalid username or password.'
             });
             return;
         }
 
-        res.render('login', { username: user.username, error: '', success: true });
+        // we start a new session before storing the user's UUID
+        req.session.regenerate(error => {
+            // if there was an error we pass it to express error handler
+            if (error) {
+                next(error);
+                return;
+            }
+
+            req.session.userId = user.id;
+            // we save the session before redirecting so the next request can read it
+            req.session.save(error => {
+                if (error) {
+                    next(error);
+                    return;
+                }
+                res.redirect('/user/account');
+            });
+        });
+    }
+
+    /** Delete the session and clear the browser cookie when logging out. */
+    logout(req: express.Request, res: express.Response, next: express.NextFunction) {
+        req.session.destroy(error => {
+            if (error) {
+                next(error);
+                return;
+            }
+            res.clearCookie('gohike.sid', { path: '/' });
+            res.redirect('/');
+        });
+    }
+
+    /** Show the account page after requireLogin lets the request through. */
+    async accountGet(req: express.Request, res: express.Response) {
+        // requireLogin already checked that we have a userId in the session
+        const user = await new UserModel().findById(req.session.userId!);
+        if (!user) {
+            // if the account was deleted, we remove the login from the session
+            delete req.session.userId;
+            res.redirect('/user/login');
+            return;
+        }
+        res.render('account', { username: user.username, email: user.email });
     }
 
     /**
