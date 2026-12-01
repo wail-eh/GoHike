@@ -45,4 +45,17 @@ export class GuideModel {
         );
         return result.rows[0] || null;
     }
+
+    async search(text: string, difficulty: string, maxDuration: number | null) {
+        const result = await pool.query<Guide>(
+            `SELECT guides.*, users.username AS "authorUsername"
+             FROM guides JOIN users ON guides."authorId" = users.id
+             WHERE (guides.title ILIKE $1 OR guides.description ILIKE $1 OR guides.location ILIKE $1)
+               AND ($2 = '' OR guides.difficulty = $2)
+               AND ($3::int IS NULL OR guides."durationMinutes" <= $3)
+             ORDER BY guides."createdAt" DESC`,
+            [`%${text}%`, difficulty, maxDuration]
+        );
+        return result.rows;
+    }
 }
