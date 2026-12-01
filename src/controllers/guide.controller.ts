@@ -17,6 +17,9 @@ export class GuideController extends BaseController {
         this.router.post("/create", requireLogin, (req, res, next) => {
             this.createPost(req, res).catch(next);
         });
+        this.router.get("/search", (req, res, next) => {
+            this.searchJson(req, res).catch(next);
+        });
         this.router.get("/:id", (req, res, next) => {
             this.detail(req, res).catch(next);
         });
@@ -36,6 +39,16 @@ export class GuideController extends BaseController {
             return;
         }
         res.render("guideDetail", { guide });
+    }
+
+    async searchJson(req: express.Request, res: express.Response) {
+        const text = String(req.query.text || "");
+        const difficulty = String(req.query.difficulty || "");
+        const maxDuration = req.query.maxDuration ? Number(req.query.maxDuration) : null;
+
+        const guideModel = new GuideModel();
+        const guides = await guideModel.search(text, difficulty, maxDuration);
+        res.json(guides);
     }
 
     createGet(req: express.Request, res: express.Response) {
