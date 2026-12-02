@@ -10,26 +10,45 @@
 
 <body>
 	<%- include('reuse/navigation') %>
-		<h1>Hiking guides</h1>
-		<% if (guides.length===0) { %>
+	<h1>Hiking guides</h1>
+
+	<form id="searchForm">
+		<label for="searchText">Search</label>
+		<input type="text" id="searchText" name="text" maxlength="100" placeholder="Title, description or location">
+
+		<label for="searchDifficulty">Difficulty</label>
+		<select id="searchDifficulty" name="difficulty">
+			<option value="">Any difficulty</option>
+			<option value="easy">Easy</option>
+			<option value="moderate">Moderate</option>
+			<option value="hard">Hard</option>
+		</select>
+
+		<label for="searchMaxDuration">Max duration (minutes)</label>
+		<input type="number" id="searchMaxDuration" name="maxDuration" min="1">
+
+		<button type="submit">Search</button>
+	</form>
+
+	<div id="results">
+		<% if (guides.length === 0) { %>
 			<p>No guides available yet.</p>
 			<a href="/guides/create">Create the first guide</a>
-			<% } else { %>
-				<ul>
-					<% guides.forEach(guide=> { %>
-						<li>
-							<a href="/guides/<%= guide.id %>">
-								<%= guide.title %>
-							</a>
-							<p>
-								Location: <%= guide.location %><br>
-								Difficulty: <%= guide.difficulty %><br>
-								Estimated duration: <%= guide.durationMinutes %> minutes
-							</p>
-						</li>
-						<% }) %>
-				</ul>
-				<% } %>
+		<% } else { %>
+			<ul>
+				<% guides.forEach(guide => { %>
+					<li>
+						<a href="/guides/<%= guide.id %>"><%= guide.title %></a>
+						<p>
+							Location: <%= guide.location %><br>
+							Difficulty: <%= guide.difficulty %><br>
+							Estimated duration: <%= guide.durationMinutes %> minutes
+						</p>
+					</li>
+				<% }) %>
+			</ul>
+		<% } %>
+	</div>
 </body>
 
 </html>
