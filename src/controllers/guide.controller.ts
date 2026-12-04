@@ -17,17 +17,20 @@ export class GuideController extends BaseController {
         this.router.post("/create", requireLogin, (req, res, next) => {
             this.createPost(req, res).catch(next);
         });
+        this.router.get("/search", (req, res, next) => {
+            this.searchJson(req, res).catch(next);
+        });
         this.router.get("/:id", (req, res, next) => {
             this.detail(req, res).catch(next);
         });
     }
-
+    // shows the page with all the guides
     async list(req: express.Request, res: express.Response) {
         const guideModel = new GuideModel();
         const guides = await guideModel.findAll();
         res.render("guideList", { guides });
     }
-
+    // shows one guide or the 404 page if the guide does not exist
     async detail(req: express.Request, res: express.Response) {
         const guideModel = new GuideModel();
         const guide = await guideModel.findById(req.params.id);
@@ -37,14 +40,46 @@ export class GuideController extends BaseController {
         }
         res.render("guideDetail", { guide });
     }
+    // checks the search filters and sends the matching guides as json for the ajax search
+    async searchJson(req: express.Request, res: express.Response) {
+        const errors: string[] = [];
 
+        const text = String(req.query.text || "").trim();
+        if (text.length > 100) {
+            errors.push("The search text can be at most 100 characters.");
+        }
+
+        const difficulty = String(req.query.difficulty || "");
+        if (difficulty !== "" && !["easy", "moderate", "hard"].includes(difficulty)) {
+            errors.push("The difficulty must be easy, moderate or hard.");
+        }
+
+        let maxDuration: number | null = null;
+        if (req.query.maxDuration) {
+            maxDuration = Number(req.query.maxDuration);
+            if (!Number.isInteger(maxDuration) || maxDuration <= 0) {
+                errors.push("The maximum duration must be a whole number of minutes, greater than 0.");
+            }
+        }
+
+        if (errors.length > 0) {
+            res.status(400).json({ errors });
+            return;
+        }
+
+        const guideModel = new GuideModel();
+        const guides = await guideModel.search(text, difficulty, maxDuration);
+        res.json(guides);
+    }
+    // shows the empty form to make a new guide
     createGet(req: express.Request, res: express.Response) {
         res.render("createGuide", {
             errors: new Map(),
             inputs: new Map()
         });
     }
-
+    // checks the form and saves the guide
+    // if something is wrong it shows the form again with the errors
     async createPost(req: express.Request, res: express.Response) {
         const errors = new Map<string, string>();
         const inputs = new Map<string, string>();
@@ -108,7 +143,7 @@ export class GuideController extends BaseController {
 
         res.redirect(`/guides/${id}`);
     }
-
+    // checks if a text is filled in and not only spaces
     private _isGiven(param: string): boolean {
         return typeof param === "string" && param.trim().length > 0;
     }
