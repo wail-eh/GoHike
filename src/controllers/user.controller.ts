@@ -1,9 +1,18 @@
 import * as express from 'express';
 import * as argon2 from 'argon2'; // currently the strongest password hashing algorithm :D
-import { Gender, NewUser, UserModel } from '../models';
+import { Gender, NewUser, User, UserModel } from '../models';
 import { BaseController } from './base.controller';
 import { requireLogin } from '../middleware/requireLogin';
 import { requireGuest } from '../middleware/requireGuest';
+import { FollowModel } from '../models/follow.model';
+import { DatabaseError } from 'pg';
+
+function isUniqueViolationError(error: unknown, constraint: string): boolean {
+    return error instanceof DatabaseError 
+    && error.code === '23505' 
+    && error.constraint === constraint;
+}
+
 
 export class UserController extends BaseController {
 
@@ -25,6 +34,12 @@ export class UserController extends BaseController {
         // Example of using the requireLogin middleware to protect a route
         this.router.get('/account', requireLogin, (req, res, next) => {
             this.accountGet(req, res).catch(next);
+        });
+        this.router.get('/account/edit', requireLogin, (req, res, next) => {
+            this.editAccountGet(req, res).catch(next);
+        });
+        this.router.post('/account/edit', requireLogin, (req, res, next) => {
+            this.editAccountPost(req, res).catch(next);
         });
     }
 
@@ -75,7 +90,7 @@ export class UserController extends BaseController {
         } else if (!this._isEmailValid(email)) {
             errors.set("emailError", "Please enter a valid email address.");
         } else if (await userModel.findByEmail(email)) {
-            errors.set("emailError", "An account with this email already exists.");
+            errors.set("emailError", "This email is already used by another account.");
         } else {
             inputs.set("email", email);
         }
@@ -127,7 +142,21 @@ export class UserController extends BaseController {
                 gender: inputs.get("gender") as Gender,
                 birthday: inputs.get("birthday")
             };
-            const user = await userModel.create(newUser);
+            let user: User;
+            try {
+                user = await userModel.create(newUser);
+            }  catch (error) {
+                if (isUniqueViolationError(error, "users_email_unique")) {
+                    errors.set("emailError", "This email is already used by another account.");
+                } else if (isUniqueViolationError(error, "users_username_unique")) {
+                    errors.set("userNameError", "This username is already taken.");
+                } else {
+                    throw error;
+                }
+
+                res.status(409).render("registration", { errors, inputs });
+                return;
+            }
 
             // we pass only the confirmation fields to the view WITHOUT the password hash
             res.render("registrationSuccess", {
@@ -202,19 +231,84 @@ export class UserController extends BaseController {
             res.redirect('/');
         });
     }
+    /** Helper function to retrieve the user's account information */
+    private async getAccountUser(req: express.Request, res: express.Response) {
+        // requireLogin has already checked that we have a userId in the session
+        const user = await new UserModel().findById(req.session.userId!);
+        if (!user) {
+            // if the user was deleted from the database, we log them out and redirect to login page
+            delete req.session.userId;
+            res.redirect(303, '/user/login');
+        }
+        return user;
+    }
 
+    
     /** Show the account page after requireLogin lets the request through. */
     async accountGet(req: express.Request, res: express.Response) {
         // requireLogin already checked that we have a userId in the session
-        const user = await new UserModel().findById(req.session.userId!);
+        const user = await this.getAccountUser(req, res);
         if (!user) {
-            // if the account was deleted, we remove the login from the session
-            delete req.session.userId;
-            res.redirect('/user/login');
+            // is already checked; 
             return;
         }
-        res.render('account', { username: user.username, email: user.email });
+        const followModel = new FollowModel();
+        const followers = await followModel.countFollowers(user.id);
+        const following = await followModel.countFollowing(user.id);
+
+        res.render('account', { username: user.username, email: user.email, followers: 0, following: 0, trailBuddies: 0 });
     }
+    /** calls the helper function to get the account user to be edited*/
+    async editAccountGet(req: express.Request, res: express.Response) {
+        const user = await this.getAccountUser(req, res);
+        if (!user) {
+            // is already checked; 
+            return;
+        }
+        res.render('editAccount', { username: user.username, email: user.email, emailError : ''});
+    }
+
+    //** Updates the user's account information, if valid */
+    async editAccountPost(req: express.Request, res: express.Response) {
+        const user = await this.getAccountUser(req, res);
+        if (!user) {
+            // is already checked; 
+            return;
+        }
+
+        const submittedEmail: string = req.body?.email;
+        const email = typeof submittedEmail === "string" ? submittedEmail.trim() : "";
+        const username = user.username;
+        
+        //unvalid mail
+        if (!this._isEmailValid(email)) { 
+            const emailError = "Please enter a valid email address.";
+            res.status(400).render('editAccount', { username, email, emailError });
+            return;
+        }
+        //no change
+        if (email.toLocaleLowerCase() === user.email.trim().toLocaleLowerCase()) {
+            res.redirect(303, '/user/account');
+            return;
+        }
+        //try to update the mail, if it fails because the email is already in use, we catch the error and display it to the user
+        try {
+            const updated = await new UserModel().updateEmail(user.id, email);
+            if (!updated) {
+                delete req.session.userId;
+                res.redirect(303, '/user/login');
+                return;
+            }   
+        } catch (error) {
+            if (!isUniqueViolationError(error, "users_email_unique")) {
+                throw error
+            }
+            res.status(409).render('editAccount', { username, email, emailError: "This email is already used by another account. Please use a different email address." });
+            return;
+        }
+        res.redirect(303, '/user/account');
+    }
+
 
     /**
 	 * Check if a string is actually provided

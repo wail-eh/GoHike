@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Edit Account - GoHike</title>
+	<link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>  
+    <%- include('reuse/navigation') %>
+    <main class="page-main">
+        
+        <section class="content-card">
+            <h1>Edit Account</h1>
+			
+            <form class="auth-form account-edit-form" action="/user/account/edit" method="POST">
+
+                <div class ="form-field"> <%# unmutable username %>
+                    <label for="username">Username</label>
+					<input type="text" id="username" name="username" value="<%= username %>" readonly>
+                </div>
+ 
+                <div class ="form-field"> <%# mutable email %>
+                    <label for="email">Email</label>
+					<input type="email" id="email" name="email" 
+					placeholder="<%= email %>" 
+					aria-invalid="<%= Boolean(emailError) %>" aria-describedby="emailError" required>
+                    <div class="field-error" id="emailError" role="alert"><%= emailError %></div>
+                </div>
+
+				<div class="account-edit-actions"> <%# cancel or post changes %>
+					<a class="button" href="/user/account">Cancel Modifications</a>
+					<button class="button" type="submit">Confirm Modifications</button>
+				</div>
+			</form>
+        </section>
+    </main>
+</body>
+</html>

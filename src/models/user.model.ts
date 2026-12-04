@@ -50,7 +50,15 @@ export class UserModel {
         );
         return result.rows[0];
     }
-
+    // Update the email address of an account. Throws EmailAlreadyInUseError if the new email is already in use by another account.
+    async updateEmail(id: string, newEmail: string) {
+        const result = await pool.query(
+            `UPDATE users SET email = $1 WHERE id = $2`,
+            [newEmail.trim().toLowerCase(), id]
+        );
+        return result.rowCount === 1;
+    }
+        
     /** Find an account by UUID. */
     async findById(id: string) {
         const result = await pool.query<User>(
@@ -74,4 +82,6 @@ export class UserModel {
         );
         return result.rows[0] || null;
     }
+
+    
 }

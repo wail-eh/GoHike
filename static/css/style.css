@@ -288,25 +288,6 @@ fieldset.form-field {
     margin: 0;
 }
 
-.account-details {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    margin: 28px 0 0;
-}
-
-.account-details dt {
-    color: var(--green);
-    font-size: 14px;
-    font-weight: bold;
-}
-
-/* long email wrap inside the card */
-.account-details dd {
-    margin: 4px 0 0;
-    overflow-wrap: anywhere;
-}
-
 .confirmation {
     text-align: center;
 }
