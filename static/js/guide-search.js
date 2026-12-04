@@ -20,6 +20,13 @@ searchForm.addEventListener("submit", async (event) => {
 // shows the guides as a list inside the results div
 function showGuides(guides) {
     results.innerHTML = "";
+    if (guides.length === 0) {
+        const message = document.createElement("p");
+        message.textContent = "No guides found.";
+        results.append(message);
+        return;
+    }
+
     const list = document.createElement("ul");
 
     guides.forEach(guide => {
