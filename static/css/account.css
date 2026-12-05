@@ -1,19 +1,13 @@
-.profile-picture {
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
-    object-fit: cover;
-}
-
 .account-details .account-username dd{
     font-size: 1.25rem;
     font-weight: bold;
     margin: 0;
 }
+
 .account-details {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 0px;
     margin: 28px 0 0;
 }
 
@@ -27,6 +21,28 @@
 .account-details dd {
     margin: 4px 0 0;
     overflow-wrap: anywhere;
+}
+
+.account-details .social {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding-top: 6px;
+}
+
+.profile-picture  {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.account-details .social dt {
+    font-size: 1rem;
+    font-weight: bold;
+}
+.account-details .social dd {
+    margin: 0;
 }
 
 /* sepecific to editAccount form */

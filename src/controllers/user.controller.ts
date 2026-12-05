@@ -7,6 +7,7 @@ import { requireGuest } from '../middleware/requireGuest';
 import { FollowModel } from '../models/follow.model';
 import { DatabaseError } from 'pg';
 
+
 function isUniqueViolationError(error: unknown, constraint: string): boolean {
     return error instanceof DatabaseError 
     && error.code === '23505' 
@@ -256,7 +257,30 @@ export class UserController extends BaseController {
         const followers = await followModel.countFollowers(user.id);
         const following = await followModel.countFollowing(user.id);
 
-        res.render('account', { username: user.username, email: user.email, followers: 0, following: 0, trailBuddies: 0 });
+        res.render('account', {
+            username: user.username, 
+            firstName: user.firstName, 
+            lastName: user.lastName,
+            gender: user.gender,
+            email: user.email, 
+            followers: followers, 
+            following: following
+        });
+    }
+
+
+
+    private renderEditAccount(res: express.Response, user: User, emailError = '', ProfileError = '') {
+        res.render('editAccount', {
+            username: user.username, 
+            firstName: user.firstName, 
+            lastName: user.lastName,
+            gender: user.gender,
+            birthday: user.birthday,
+            email: user.email,
+            emailError: emailError,
+            ProfileError: ProfileError
+        });
     }
     /** calls the helper function to get the account user to be edited*/
     async editAccountGet(req: express.Request, res: express.Response) {
@@ -265,7 +289,7 @@ export class UserController extends BaseController {
             // is already checked; 
             return;
         }
-        res.render('editAccount', { username: user.username, email: user.email, emailError : ''});
+        this.renderEditAccount(res, user);
     }
 
     //** Updates the user's account information, if valid */
@@ -276,34 +300,55 @@ export class UserController extends BaseController {
             return;
         }
 
-        const submittedEmail: string = req.body?.email;
-        const email = typeof submittedEmail === "string" ? submittedEmail.trim() : "";
-        const username = user.username;
+        const readText = (value: unknown): string =>
+            typeof value === 'string' ? value.trim() : '';
+
+        const body = req.body ?? {};
+        const email = readText(body.email);
+        const firstName = readText(body.firstName);
+        const lastName = readText(body.lastName);
+        const gender = readText(body.gender);
+        const birthday = readText(body.birthday);
         
-        //unvalid mail
-        if (!this._isEmailValid(email)) { 
-            const emailError = "Please enter a valid email address.";
-            res.status(400).render('editAccount', { username, email, emailError });
+        //no chanegs made, no db query
+        if (!email && !firstName && !lastName && !gender && !birthday) {
+            res.status(400).send('No changes made.');
             return;
         }
-        //no change
-        if (email.toLocaleLowerCase() === user.email.trim().toLocaleLowerCase()) {
-            res.redirect(303, '/user/account');
+        if (email && !this._isEmailValid(email)) {
+            this.renderEditAccount(res.status(400), user, "Please enter a valid email address.");
             return;
         }
-        //try to update the mail, if it fails because the email is already in use, we catch the error and display it to the user
+        if (gender !== '' && gender !== 'male' && gender !== 'female' && gender !== 'unspecified') {
+            this.renderEditAccount(res.status(400), user,"", "Please select one of the listed gender options.");
+            return;
+        }
+        if (birthday && !this._isValidDate(birthday)) {
+            this.renderEditAccount(res.status(400), user,"", "Please enter a valid birthday.");
+            return;
+        }
+        
+        //try to update the user profile
         try {
-            const updated = await new UserModel().updateEmail(user.id, email);
+            const updated = await new UserModel().updateProfile(user.id, {
+                email: email || null,
+                firstName: firstName || null,
+                lastName: lastName || null,
+                gender: gender || null,
+                birthday: birthday || null
+            });
+
+            //user has been deleted from the database, they get logged out and redirected
             if (!updated) {
                 delete req.session.userId;
                 res.redirect(303, '/user/login');
                 return;
             }   
         } catch (error) {
-            if (!isUniqueViolationError(error, "users_email_unique")) {
+            if (!isUniqueViolationError(error, "users_email_not_unique")) {
                 throw error
             }
-            res.status(409).render('editAccount', { username, email, emailError: "This email is already used by another account. Please use a different email address." });
+            this.renderEditAccount(res.status(409), user, "This email is already used by another account. Please use a different email address.");
             return;
         }
         res.redirect(303, '/user/account');

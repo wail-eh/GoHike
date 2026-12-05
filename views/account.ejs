@@ -12,34 +12,42 @@
     <%- include('reuse/navigation') %>
     <main class="page-main">
         <div class="content-card account-layout">
-            <section>
+            <section class="account-details">
                 <h1>My account</h1>
 
-                <dl class="account-details">
+                <dl>
                     <div class="account-username">
                         <dt></dt> <%# username %>
                         <dd><%= username %></dd>
                     </div>
                     <div>
+                        <dt></dt> 
+                        <dd><%= email %></dd>
+                    </div>
+                    <div>
+                        <dt></dt> <%# full name %>
+                        <dd><%= firstName %> <%= lastName %></dd>
+                    </div>
+                    <div>
+                        <dt></dt>
+                        <dd><%= gender %></dd>
+                    </div>
+                </dl>
+
+                <dl>
+                    <div>
                         <dt></dt> <%# profile picture %>
                         <dd><img src="/css/noface_big.webp" alt="Profile picture" class="profile-picture"></dd>
                     </div>
-                    <div>
+                    <div class="social">
                         <dt>Followers</dt>
                         <dd><%= followers %></dd>
                     </div>
-                    <div>
+                    <div class="social">
                         <dt>Following</dt>
                         <dd><%= following %></dd>
                     </div>
-                    <div>
-                        <dt>Trail Buddies</dt>
-                        <dd><%= trailBuddies %></dd>
-                    </div>
                 </dl>
-                <div class="card-footer">
-                    <a class="button" href="/user/account/edit">Edit account</a>
-                </div>
             </section>
             
             <%# pannels to split, your trails, planned trails, list of trails and your personal stats %>
@@ -84,6 +92,10 @@
                         <p><%= tab.emptyMessage %></p>
                     </div>
                 <% }); %>
+            </div>
+
+            <div class="card-footer">
+                    <a class="button" href="/user/account/edit">Edit account</a>
             </div>
         </div>
     </main>

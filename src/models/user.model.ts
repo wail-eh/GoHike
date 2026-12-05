@@ -50,11 +50,30 @@ export class UserModel {
         );
         return result.rows[0];
     }
-    // Update the email address of an account. Throws EmailAlreadyInUseError if the new email is already in use by another account.
-    async updateEmail(id: string, newEmail: string) {
+    // Update the profile information of an account. Throws EmailAlreadyInUseError if the new email is already in use by another account.
+    async updateProfile(id: string, changes: { 
+        email?: string | null,
+        firstName?: string | null,
+        lastName?: string | null,
+        gender?: Gender | null,
+        birthday?: string | null 
+    }) {
         const result = await pool.query(
-            `UPDATE users SET email = $1 WHERE id = $2`,
-            [newEmail.trim().toLowerCase(), id]
+            `UPDATE users 
+            SET email = COALESCE($1,email), 
+                "firstName" = COALESCE($2, "firstName"), 
+                "lastName" = COALESCE($3, "lastName"),
+                gender = COALESCE($4, gender),
+                birthday = COALESCE($5, birthday)
+            WHERE id = $6`,
+            [
+                changes.email?.trim().toLowerCase() || null,
+                changes.firstName || null,
+                changes.lastName || null,
+                changes.gender || null,
+                changes.birthday || null,
+                id
+            ]
         );
         return result.rowCount === 1;
     }
