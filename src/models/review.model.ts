@@ -95,4 +95,20 @@ export class ReviewModel {
             [crypto.randomUUID(), reviewId, authorId, content]
         );
     }
+
+    // gets the average rating and the number of reviews of a guide
+    // the average is null when the guide has no reviews yet
+    async getSummary(guideId: string) {
+        const result = await pool.query(
+            `SELECT ROUND(AVG(rating), 1) AS average, COUNT(*) AS count
+             FROM reviews
+             WHERE "guideId" = $1`,
+            [guideId]
+        );
+        const row = result.rows[0];
+        return {
+            average: row.average === null ? null : Number(row.average),
+            count: Number(row.count)
+        };
+    }
 }
