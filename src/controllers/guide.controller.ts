@@ -1,7 +1,8 @@
 import * as express from 'express';
-import { GuideModel } from '../models';
+import { GuideModel, ReviewModel } from '../models';
 import { BaseController } from './base.controller';
 import { requireLogin } from '../middleware/requireLogin';
+
 
 export class GuideController extends BaseController {
 
@@ -22,6 +23,19 @@ export class GuideController extends BaseController {
         });
         this.router.get("/:id", (req, res, next) => {
             this.detail(req, res).catch(next);
+        });
+
+        this.router.post("/:id/reviews", requireLogin, (req, res, next) => {
+            this.addReview(req, res).catch(next);
+        });
+        this.router.post("/:id/reviews/:reviewId/edit", requireLogin, (req, res, next) => {
+            this.editReview(req, res).catch(next);
+        });
+        this.router.post("/:id/reviews/:reviewId/delete", requireLogin, (req, res, next) => {
+            this.deleteReview(req, res).catch(next);
+        });
+        this.router.post("/:id/reviews/:reviewId/replies", requireLogin, (req, res, next) => {
+            this.addReply(req, res).catch(next);
         });
     }
     // shows the page with all the guides
@@ -143,6 +157,40 @@ export class GuideController extends BaseController {
 
         res.redirect(`/guides/${id}`);
     }
+
+    // saves a new review for a guide written by the logged in user
+    async addReview(req: express.Request, res: express.Response) {
+        const reviewModel = new ReviewModel();
+        await reviewModel.create({
+            guideId: req.params.id,
+            authorId: req.session.userId!,
+            rating: Number(req.body.rating),
+            content: req.body.content
+        });
+        res.redirect(`/guides/${req.params.id}`);
+    }
+
+    // changes the rating and the text of a review
+    async editReview(req: express.Request, res: express.Response) {
+        const reviewModel = new ReviewModel();
+        await reviewModel.update(req.params.reviewId, Number(req.body.rating), req.body.content);
+        res.redirect(`/guides/${req.params.id}`);
+    }
+
+    // deletes a review and its replies
+    async deleteReview(req: express.Request, res: express.Response) {
+        const reviewModel = new ReviewModel();
+        await reviewModel.delete(req.params.reviewId);
+        res.redirect(`/guides/${req.params.id}`);
+    }
+
+    // adds a reply under a review written by the logged in user
+    async addReply(req: express.Request, res: express.Response) {
+        const reviewModel = new ReviewModel();
+        await reviewModel.addReply(req.params.reviewId, req.session.userId!, req.body.content);
+        res.redirect(`/guides/${req.params.id}`);
+    }
+    
     // checks if a text is filled in and not only spaces
     private _isGiven(param: string): boolean {
         return typeof param === "string" && param.trim().length > 0;
