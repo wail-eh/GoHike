@@ -1,5 +1,5 @@
 import * as express from 'express';
-import { GuideModel, ReviewModel } from '../models';
+import { Guide, GuideModel, ReviewModel } from '../models';
 import { BaseController } from './base.controller';
 import { requireLogin } from '../middleware/requireLogin';
 
@@ -158,23 +158,53 @@ export class GuideController extends BaseController {
         res.redirect(`/guides/${id}`);
     }
 
-    // saves a new review for a guide written by the logged in user
+    // saves a new review after checking the form
+    // a user can only write one review per guide
     async addReview(req: express.Request, res: express.Response) {
+        const guide = await new GuideModel().findById(req.params.id);
+        if (!guide) {
+            res.status(404).render("guideNotFound");
+            return;
+        }
+
+        const { errors, inputs } = this._checkReview(req);
         const reviewModel = new ReviewModel();
+        if (await reviewModel.hasReviewed(guide.id, req.session.userId!)) {
+            errors.set("reviewError", "You already wrote a review for this guide. You can edit it instead.");
+        }
+
+        if (errors.size > 0) {
+            this._showReviewErrors(res, guide, errors, inputs);
+            return;
+        }
+
         await reviewModel.create({
-            guideId: req.params.id,
+            guideId: guide.id,
             authorId: req.session.userId!,
-            rating: Number(req.body.rating),
-            content: req.body.content
+            rating: Number(inputs.get("rating")),
+            content: inputs.get("content")!
         });
-        res.redirect(`/guides/${req.params.id}`);
+        res.redirect(`/guides/${guide.id}`);
     }
 
-    // changes the rating and the text of a review
+    // changes the rating and the text of a review after checking the form
     async editReview(req: express.Request, res: express.Response) {
+        const guide = await new GuideModel().findById(req.params.id);
         const reviewModel = new ReviewModel();
-        await reviewModel.update(req.params.reviewId, Number(req.body.rating), req.body.content);
-        res.redirect(`/guides/${req.params.id}`);
+        const review = await reviewModel.findById(req.params.reviewId);
+        if (!guide || !review || review.guideId !== guide.id) {
+            res.status(404).render("guideNotFound");
+            return;
+        }
+
+        const { errors, inputs } = this._checkReview(req);
+        if (errors.size > 0) {
+            this._showReviewErrors(res, guide, errors, inputs);
+            return;
+        }
+
+        await reviewModel.update(review.id, Number(inputs.get("rating")), inputs.get("content")!);
+        res.redirect(`/guides/${guide.id}`);
     }
 
     // deletes a review and its replies
@@ -184,11 +214,63 @@ export class GuideController extends BaseController {
         res.redirect(`/guides/${req.params.id}`);
     }
 
-    // adds a reply under a review written by the logged in user
+    // adds a reply under a review after checking that it is not empty
     async addReply(req: express.Request, res: express.Response) {
+        const guide = await new GuideModel().findById(req.params.id);
         const reviewModel = new ReviewModel();
-        await reviewModel.addReply(req.params.reviewId, req.session.userId!, req.body.content);
-        res.redirect(`/guides/${req.params.id}`);
+        const review = await reviewModel.findById(req.params.reviewId);
+        if (!guide || !review || review.guideId !== guide.id) {
+            res.status(404).render("guideNotFound");
+            return;
+        }
+
+        const errors = new Map<string, string>();
+        const inputs = new Map<string, string>();
+        const content: string = req.body.content;
+        if (!this._isGiven(content)) {
+            errors.set("replyError", "Please write a reply.");
+        } else if (content.trim().length > 1000) {
+            errors.set("replyError", "Your reply can be at most 1000 characters.");
+        }
+
+        if (errors.size > 0) {
+            inputs.set("replyReviewId", review.id);
+            this._showReviewErrors(res, guide, errors, inputs);
+            return;
+        }
+
+        await reviewModel.addReply(review.id, req.session.userId!, content.trim());
+        res.redirect(`/guides/${guide.id}`);
+    }
+
+    // checks the rating and the comment of a review form
+    // gives back the errors and the values that were correct
+    private _checkReview(req: express.Request) {
+        const errors = new Map<string, string>();
+        const inputs = new Map<string, string>();
+
+        const rating = Number(req.body.rating);
+        if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+            errors.set("ratingError", "Please choose a rating from 1 to 5.");
+        } else {
+            inputs.set("rating", String(rating));
+        }
+
+        const content: string = req.body.content;
+        if (!this._isGiven(content)) {
+            errors.set("contentError", "Please write a comment.");
+        } else if (content.trim().length > 1000) {
+            errors.set("contentError", "Your comment can be at most 1000 characters.");
+        } else {
+            inputs.set("content", content.trim());
+        }
+
+        return { errors, inputs };
+    }
+
+    // shows the guide page again with the errors of the review or reply form
+    private _showReviewErrors(res: express.Response, guide: Guide, errors: Map<string, string>, inputs: Map<string, string>) {
+        res.status(400).render("guideDetail", { guide, reviewErrors: errors, reviewInputs: inputs });
     }
     
     // checks if a text is filled in and not only spaces

@@ -111,4 +111,13 @@ export class ReviewModel {
             count: Number(row.count)
         };
     }
+
+    // checks if a user already wrote a review for this guide
+    async hasReviewed(guideId: string, authorId: string) {
+        const result = await pool.query(
+            `SELECT id FROM reviews WHERE "guideId" = $1 AND "authorId" = $2`,
+            [guideId, authorId]
+        );
+        return result.rows.length > 0;
+    }
 }
