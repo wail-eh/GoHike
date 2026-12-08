@@ -188,12 +188,18 @@ export class GuideController extends BaseController {
     }
 
     // changes the rating and the text of a review after checking the form
+    // only the author of the review can edit it
     async editReview(req: express.Request, res: express.Response) {
         const guide = await new GuideModel().findById(req.params.id);
         const reviewModel = new ReviewModel();
         const review = await reviewModel.findById(req.params.reviewId);
         if (!guide || !review || review.guideId !== guide.id) {
             res.status(404).render("guideNotFound");
+            return;
+        }
+
+        if (review.authorId !== req.session.userId) {
+            res.status(403).send("You can only edit your own reviews.");
             return;
         }
 
@@ -208,9 +214,21 @@ export class GuideController extends BaseController {
     }
 
     // deletes a review and its replies
+    // only the author of the review can delete it
     async deleteReview(req: express.Request, res: express.Response) {
         const reviewModel = new ReviewModel();
-        await reviewModel.delete(req.params.reviewId);
+        const review = await reviewModel.findById(req.params.reviewId);
+        if (!review || review.guideId !== req.params.id) {
+            res.status(404).render("guideNotFound");
+            return;
+        }
+
+        if (review.authorId !== req.session.userId) {
+            res.status(403).send("You can only delete your own reviews.");
+            return;
+        }
+
+        await reviewModel.delete(review.id);
         res.redirect(`/guides/${req.params.id}`);
     }
 
