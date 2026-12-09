@@ -15,6 +15,8 @@ export interface Guide extends NewGuide {
     id: string;
     createdAt: Date;
     authorUsername: string;
+    averageRating?: number | null;
+    reviewCount?: number;
 }
 
 export class GuideModel {
@@ -32,9 +34,11 @@ export class GuideModel {
     // gets all guides with the name of their author newest first
     async findAll() {
         const result = await pool.query<Guide>(
-            `SELECT guides.*, users.username AS "authorUsername"
-             FROM guides JOIN users ON guides."authorId" = users.id
-             ORDER BY guides."createdAt" DESC`
+        `SELECT guides.*, users.username AS "authorUsername",
+            (SELECT ROUND(AVG(rating), 1)::float FROM reviews WHERE reviews."guideId" = guides.id) AS "averageRating",
+            (SELECT COUNT(*)::int FROM reviews WHERE reviews."guideId" = guides.id) AS "reviewCount"
+        FROM guides JOIN users ON guides."authorId" = users.id
+        ORDER BY guides."createdAt" DESC`
         );
         return result.rows;
     }
@@ -53,7 +57,9 @@ export class GuideModel {
     // an empty text or difficulty and a null duration mean no filter
     async search(text: string, difficulty: string, maxDuration: number | null) {
         const result = await pool.query<Guide>(
-            `SELECT guides.*, users.username AS "authorUsername"
+            `SELECT guides.*, users.username AS "authorUsername",
+                (SELECT ROUND(AVG(rating), 1)::float FROM reviews WHERE reviews."guideId" = guides.id) AS "averageRating",
+                (SELECT COUNT(*)::int FROM reviews WHERE reviews."guideId" = guides.id) AS "reviewCount"
              FROM guides JOIN users ON guides."authorId" = users.id
              WHERE (guides.title ILIKE $1 OR guides.description ILIKE $1 OR guides.location ILIKE $1)
                AND ($2 = '' OR guides.difficulty = $2)

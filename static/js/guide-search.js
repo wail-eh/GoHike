@@ -36,10 +36,16 @@ function showGuides(guides) {
         link.href = "/guides/" + guide.id;
         link.textContent = guide.title;
 
+        let rating = "no reviews yet";
+        if (guide.reviewCount > 0) {
+            rating = guide.averageRating + " / 5 (" + guide.reviewCount + " reviews)";
+        }
+
         const info = document.createElement("p");
         info.innerText = "Location: " + guide.location
             + "\nDifficulty: " + guide.difficulty
-            + "\nEstimated duration: " + guide.durationMinutes + " minutes";
+            + "\nEstimated duration: " + guide.durationMinutes + " minutes"
+            + "\nRating: " + rating;
 
         item.append(link, info);
         list.append(item);
