@@ -52,7 +52,7 @@ export class GuideController extends BaseController {
             res.status(404).render("guideNotFound");
             return;
         }
-        res.render("guideDetail", { guide });
+        await this._showGuidePage(req, res, guide, new Map(), new Map());
     }
     // checks the search filters and sends the matching guides as json for the ajax search
     async searchJson(req: express.Request, res: express.Response) {
@@ -174,7 +174,7 @@ export class GuideController extends BaseController {
         }
 
         if (errors.size > 0) {
-            this._showReviewErrors(res, guide, errors, inputs);
+            await this._showGuidePage(req, res, guide, errors, inputs);
             return;
         }
 
@@ -205,7 +205,7 @@ export class GuideController extends BaseController {
 
         const { errors, inputs } = this._checkReview(req);
         if (errors.size > 0) {
-            this._showReviewErrors(res, guide, errors, inputs);
+            await this._showGuidePage(req, res, guide, errors, inputs);
             return;
         }
 
@@ -253,7 +253,7 @@ export class GuideController extends BaseController {
 
         if (errors.size > 0) {
             inputs.set("replyReviewId", review.id);
-            this._showReviewErrors(res, guide, errors, inputs);
+            await this._showGuidePage(req, res, guide, errors, inputs);
             return;
         }
 
@@ -286,9 +286,37 @@ export class GuideController extends BaseController {
         return { errors, inputs };
     }
 
-    // shows the guide page again with the errors of the review or reply form
-    private _showReviewErrors(res: express.Response, guide: Guide, errors: Map<string, string>, inputs: Map<string, string>) {
-        res.status(400).render("guideDetail", { guide, reviewErrors: errors, reviewInputs: inputs });
+    // loads the reviews of a guide and shows the guide page
+    // errors and inputs are empty unless a review or reply form was wrong
+    private async _showGuidePage(req: express.Request, res: express.Response, guide: Guide,
+        errors: Map<string, string>, inputs: Map<string, string>) {
+        const reviewModel = new ReviewModel();
+        const reviews = await reviewModel.findByGuide(guide.id);
+        const summary = await reviewModel.getSummary(guide.id);
+        const userId = req.session.userId;
+
+        let alreadyReviewed = false;
+        if (userId) {
+            alreadyReviewed = await reviewModel.hasReviewed(guide.id, userId);
+        }
+
+        const editOpen = errors.has("ratingError") || errors.has("contentError");
+
+        let status = 200;
+        if (errors.size > 0) {
+            status = 400;
+        }
+
+        res.status(status).render("guideDetail", {
+            guide,
+            reviews,
+            summary,
+            userId,
+            alreadyReviewed,
+            editOpen,
+            reviewErrors: errors,
+            reviewInputs: inputs
+        });
     }
     
     // checks if a text is filled in and not only spaces

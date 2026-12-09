@@ -17,6 +17,85 @@
 	</p>
 	<h2>Description</h2>
 	<p class="description"><%= guide.description %></p>
+
+	<h2>Reviews</h2>
+	<% if (summary.count === 0) { %>
+		<p>No reviews yet.</p>
+	<% } else { %>
+		<p class="rating-summary">Average rating: <%= summary.average %> / 5 (<%= summary.count %> reviews)</p>
+	<% } %>
+
+	<p class="error"><%= reviewErrors.get("reviewError") %></p>
+
+	<% if (!userId) { %>
+		<p><a href="/user/login">Log in</a> to write a review.</p>
+	<% } else if (!alreadyReviewed) { %>
+		<form class="review-form" action="/guides/<%= guide.id %>/reviews" method="POST">
+			<h3>Write a review</h3>
+			<label for="rating">Rating</label>
+			<select name="rating" id="rating">
+				<option value="">-- choose --</option>
+				<% for (let i = 5; i >= 1; i--) { %>
+					<option value="<%= i %>" <%= reviewInputs.get('rating') === String(i) ? 'selected' : '' %>><%= i %></option>
+				<% } %>
+			</select>
+			<div><%= reviewErrors.get("ratingError") %></div>
+
+			<label for="content">Comment</label>
+			<textarea name="content" id="content" rows="4" maxlength="1000"><%= reviewInputs.get('content') %></textarea>
+			<div><%= reviewErrors.get("contentError") %></div>
+
+			<button type="submit">Post review</button>
+		</form>
+	<% } %>
+
+	<ul class="reviews">
+		<% reviews.forEach(review => { %>
+			<li>
+				<p><strong><%= review.authorUsername %></strong> · <%= review.rating %> / 5 · <%= review.createdAt.toLocaleDateString() %></p>
+				<p class="description"><%= review.content %></p>
+
+				<% if (review.authorId === userId) { %>
+					<details <%= editOpen ? 'open' : '' %>>
+						<summary>Edit your review</summary>
+						<form action="/guides/<%= guide.id %>/reviews/<%= review.id %>/edit" method="POST">
+							<label for="editRating">Rating</label>
+							<select name="rating" id="editRating">
+								<% for (let i = 5; i >= 1; i--) { %>
+									<option value="<%= i %>" <%= review.rating === i ? 'selected' : '' %>><%= i %></option>
+								<% } %>
+							</select>
+							<div><%= reviewErrors.get("ratingError") %></div>
+
+							<label for="editContent">Comment</label>
+							<textarea name="content" id="editContent" rows="4" maxlength="1000"><%= review.content %></textarea>
+							<div><%= reviewErrors.get("contentError") %></div>
+
+							<button type="submit">Save changes</button>
+						</form>
+					</details>
+					<form action="/guides/<%= guide.id %>/reviews/<%= review.id %>/delete" method="POST">
+						<button type="submit">Delete review</button>
+					</form>
+				<% } %>
+
+				<% review.replies.forEach(reply => { %>
+					<p class="reply"><strong><%= reply.authorUsername %></strong>: <%= reply.content %></p>
+				<% }) %>
+
+				<% if (userId) { %>
+					<form class="reply-form" action="/guides/<%= guide.id %>/reviews/<%= review.id %>/replies" method="POST">
+						<input type="text" name="content" maxlength="1000" placeholder="Write a reply" aria-label="Reply">
+						<% if (reviewInputs.get('replyReviewId') === review.id) { %>
+							<div><%= reviewErrors.get("replyError") %></div>
+						<% } %>
+						<button type="submit">Reply</button>
+					</form>
+				<% } %>
+			</li>
+		<% }) %>
+	</ul>
+
 	<a href="/guides">Back to all guides</a>
 </body>
 </html>
