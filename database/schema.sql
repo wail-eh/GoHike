@@ -29,6 +29,7 @@ CREATE TABLE IF NOT EXISTS followers (
     PRIMARY KEY ("followerId", "followingId"),
 
     CHECK ("followerId" <> "followingId")
+);
 
 -- reviews that users write about a guide
 CREATE TABLE IF NOT EXISTS reviews (

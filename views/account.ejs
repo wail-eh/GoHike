@@ -36,8 +36,10 @@
 
                 <dl>
                     <div>
-                        <dt></dt> <%# profile picture %>
-                        <dd><img src="/css/noface_big.webp" alt="Profile picture" class="profile-picture"></dd>
+                        <dt></dt> <%# custom/default profile picture %>
+                        <dd><img class="profile-picture" 
+                        src="<%= profile.profilePictureUrl || '/css/defaultpp.webp' %>" 
+                        alt=""></dd>
                     </div>
                     <div class="social">
                         <dt>Followers</dt>
