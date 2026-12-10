@@ -1,5 +1,6 @@
 import pool from '../database';
 
+// the data we need to make a new guide
 export interface NewGuide {
     authorId: string;
     title: string;
@@ -9,13 +10,17 @@ export interface NewGuide {
     durationMinutes: number;
 }
 
+// a guide like it comes out of the database with its id date and author name
 export interface Guide extends NewGuide {
     id: string;
     createdAt: Date;
     authorUsername: string;
+    averageRating?: number | null;
+    reviewCount?: number;
 }
 
 export class GuideModel {
+    // adds a new guide to the database and gives back its id
     async create(input: NewGuide) {
         const result = await pool.query<{ id: string }>(
             `INSERT INTO guides (id, "authorId", title, description, location, difficulty, "durationMinutes")
@@ -26,16 +31,18 @@ export class GuideModel {
         );
         return result.rows[0].id;
     }
-
+    // gets all guides with the name of their author newest first
     async findAll() {
         const result = await pool.query<Guide>(
-            `SELECT guides.*, users.username AS "authorUsername"
-             FROM guides JOIN users ON guides."authorId" = users.id
-             ORDER BY guides."createdAt" DESC`
+        `SELECT guides.*, users.username AS "authorUsername",
+            (SELECT ROUND(AVG(rating), 1)::float FROM reviews WHERE reviews."guideId" = guides.id) AS "averageRating",
+            (SELECT COUNT(*)::int FROM reviews WHERE reviews."guideId" = guides.id) AS "reviewCount"
+        FROM guides JOIN users ON guides."authorId" = users.id
+        ORDER BY guides."createdAt" DESC`
         );
         return result.rows;
     }
-
+    // gets one guide by its id or null if it does not exist
     async findById(id: string) {
         const result = await pool.query<Guide>(
             `SELECT guides.*, users.username AS "authorUsername"
@@ -44,5 +51,22 @@ export class GuideModel {
             [id]
         );
         return result.rows[0] || null;
+    }
+
+    // finds the guides that match the text and the filters
+    // an empty text or difficulty and a null duration mean no filter
+    async search(text: string, difficulty: string, maxDuration: number | null) {
+        const result = await pool.query<Guide>(
+            `SELECT guides.*, users.username AS "authorUsername",
+                (SELECT ROUND(AVG(rating), 1)::float FROM reviews WHERE reviews."guideId" = guides.id) AS "averageRating",
+                (SELECT COUNT(*)::int FROM reviews WHERE reviews."guideId" = guides.id) AS "reviewCount"
+             FROM guides JOIN users ON guides."authorId" = users.id
+             WHERE (guides.title ILIKE $1 OR guides.description ILIKE $1 OR guides.location ILIKE $1)
+               AND ($2 = '' OR guides.difficulty = $2)
+               AND ($3::int IS NULL OR guides."durationMinutes" <= $3)
+             ORDER BY guides."createdAt" DESC`,
+            [`%${text}%`, difficulty, maxDuration]
+        );
+        return result.rows;
     }
 }

@@ -58,3 +58,161 @@ form div {
         padding: 0.2rem 0;
     }
 }
+
+/* search form on the guide list page */
+#searchForm {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: flex-end;
+    background-color: #f3f7f3;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.search-field {
+    flex: 1;
+    min-width: 150px;
+    margin: 0;
+}
+
+.search-field label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 0.2rem;
+}
+
+#searchForm button {
+    padding: 0.5rem 1.2rem;
+    background-color: #2f6b3a;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+#searchForm button:hover {
+    background-color: #24532d;
+}
+
+.search-error {
+    color: #c0392b;
+}
+
+li a,
+li a:visited {
+    color: #2f6b3a;
+}
+
+@media (max-width: 600px) {
+    #searchForm {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
+/* reviews on the guide detail page */
+.rating-summary {
+    font-weight: bold;
+    color: #2f6b3a;
+}
+
+.error {
+    color: #c0392b;
+}
+
+.error:empty {
+    display: none;
+}
+
+.review-form {
+    background-color: #f3f7f3;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.review-form h3 {
+    margin-top: 0;
+}
+
+.review-form label,
+.reviews label {
+    display: block;
+    font-weight: bold;
+    margin-top: 0.5rem;
+}
+
+.review-form button,
+.reviews button {
+    margin-top: 0.5rem;
+    padding: 0.5rem 1.2rem;
+    background-color: #2f6b3a;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.review-form button:hover,
+.reviews button:hover {
+    background-color: #24532d;
+}
+
+.reviews .delete-button {
+    background-color: #c0392b;
+}
+
+.reviews .delete-button:hover {
+    background-color: #962d22;
+}
+
+.reviews details {
+    margin: 0.5rem 0;
+}
+
+.reviews summary {
+    cursor: pointer;
+    color: #2f6b3a;
+    font-weight: bold;
+}
+
+.reply {
+    margin: 0.5rem 0 0 1rem;
+    padding-left: 0.8rem;
+    border-left: 3px solid #2f6b3a;
+}
+
+.reply-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.8rem;
+}
+
+.reply-form input {
+    width: auto;
+    flex: 1;
+    min-width: 150px;
+}
+
+.reply-form button {
+    margin-top: 0;
+}
+
+.reply-form div {
+    width: 100%;
+}
+
+@media (max-width: 600px) {
+    .reply-form {
+        flex-direction: column;
+    }
+
+    .reply {
+        margin-left: 0.5rem;
+    }
+}
