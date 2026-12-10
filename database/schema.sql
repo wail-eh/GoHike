@@ -21,3 +21,23 @@ CREATE TABLE IF NOT EXISTS guides (
     "createdAt" TIMESTAMP DEFAULT NOW()
 );
 
+
+-- reviews that users write about a guide
+CREATE TABLE IF NOT EXISTS reviews (
+    id UUID PRIMARY KEY,
+    "guideId" UUID NOT NULL REFERENCES guides(id) ON DELETE CASCADE,
+    "authorId" UUID NOT NULL REFERENCES users(id),
+    rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+    content TEXT NOT NULL,
+    "createdAt" TIMESTAMP DEFAULT NOW(),
+    UNIQUE ("guideId", "authorId")
+);
+
+-- replies that users write under a review
+CREATE TABLE IF NOT EXISTS review_replies (
+    id UUID PRIMARY KEY,
+    "reviewId" UUID NOT NULL REFERENCES reviews(id) ON DELETE CASCADE,
+    "authorId" UUID NOT NULL REFERENCES users(id),
+    content TEXT NOT NULL,
+    "createdAt" TIMESTAMP DEFAULT NOW()
+);

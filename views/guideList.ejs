@@ -48,7 +48,12 @@
 						<p>
 							Location: <%= guide.location %><br>
 							Difficulty: <%= guide.difficulty %><br>
-							Estimated duration: <%= guide.durationMinutes %> minutes
+							Estimated duration: <%= guide.durationMinutes %> minutes<br>
+							<% if (guide.reviewCount === 0) { %>
+								Rating: no reviews yet
+							<% } else { %>
+								Rating: <%= guide.averageRating %> / 5 (<%= guide.reviewCount %> reviews)
+							<% } %>
 						</p>
 					</li>
 				<% }) %>
