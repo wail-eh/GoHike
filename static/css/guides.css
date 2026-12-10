@@ -39,12 +39,17 @@ select {
     box-sizing: border-box;
 }
 
-form div {
+/* only applies to elements with an ID that ends with "Error" so not every div gets this style */
+form [id$="Error"] {
     color: #c0392b;
 }
 
 .description {
     white-space: pre-line;
+}
+
+.guide-map {
+    height: 300px;
 }
 
 @media (max-width: 600px) {
