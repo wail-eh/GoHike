@@ -24,6 +24,12 @@ export class GuideController extends BaseController {
         this.router.get("/:id", (req, res, next) => {
             this.detail(req, res).catch(next);
         });
+        this.router.get("/:id/edit", requireLogin, (req, res, next) => {
+            this.editGet(req, res).catch(next);
+        });
+        this.router.post("/:id/edit", requireLogin, (req, res, next) => {
+            this.editPost(req, res).catch(next);
+        });
 
         this.router.post("/:id/reviews", requireLogin, (req, res, next) => {
             this.addReview(req, res).catch(next);
@@ -88,6 +94,9 @@ export class GuideController extends BaseController {
     // shows the empty form to make a new guide
     createGet(req: express.Request, res: express.Response) {
         res.render("createGuide", {
+            pageTitle: "Create a new guide",
+            formAction: "/guides/create",
+            buttonText: "Create guide",
             errors: new Map(),
             inputs: new Map()
         });
@@ -141,7 +150,13 @@ export class GuideController extends BaseController {
         }
 
         if (errors.size > 0) {
-            res.status(400).render("createGuide", { errors, inputs });
+            res.status(400).render("createGuide", {
+                pageTitle: "Create a new guide",
+                formAction: "/guides/create",
+                buttonText: "Create guide",
+                errors,
+                inputs
+            });
             return;
         }
 
@@ -156,6 +171,59 @@ export class GuideController extends BaseController {
         });
 
         res.redirect(`/guides/${id}`);
+    }
+
+    // shows the form to edit a guide filled in with its current values
+    // only the author of the guide can edit it
+    async editGet(req: express.Request, res: express.Response) {
+        const guide = await new GuideModel().findById(req.params.id);
+        if (!guide) {
+            res.status(404).render("guideNotFound");
+            return;
+        }
+        if (guide.authorId !== req.session.userId) {
+            res.status(403).send("You can only edit your own guides.");
+            return;
+        }
+
+        const inputs = new Map<string, string>();
+        inputs.set("title", guide.title);
+        inputs.set("description", guide.description);
+        inputs.set("location", guide.location);
+        inputs.set("difficulty", guide.difficulty);
+        inputs.set("durationMinutes", String(guide.durationMinutes));
+
+        res.render("createGuide", {
+            pageTitle: "Edit guide",
+            formAction: `/guides/${guide.id}/edit`,
+            buttonText: "Save changes",
+            errors: new Map(),
+            inputs
+        });
+    }
+
+    // saves the changes of a guide
+    // only the author of the guide can edit it
+    async editPost(req: express.Request, res: express.Response) {
+        const guideModel = new GuideModel();
+        const guide = await guideModel.findById(req.params.id);
+        if (!guide) {
+            res.status(404).render("guideNotFound");
+            return;
+        }
+        if (guide.authorId !== req.session.userId) {
+            res.status(403).send("You can only edit your own guides.");
+            return;
+        }
+
+        await guideModel.update(guide.id, {
+            title: req.body.title,
+            description: req.body.description,
+            location: req.body.location,
+            difficulty: req.body.difficulty,
+            durationMinutes: Number(req.body.durationMinutes)
+        });
+        res.redirect(`/guides/${guide.id}`);
     }
 
     // saves a new review after checking the form
