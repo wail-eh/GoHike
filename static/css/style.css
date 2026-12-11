@@ -103,7 +103,28 @@ we also add padding so that the links are not right up against the edges of the 
 .button:hover {
     background-color: var(--green);
 }
+/* No padding between profile pic button and form field*/
+#profilePicture {
+    padding: 0;
+}
+/* formating the upload button to match with the rest*/
+#profilePicture::file-selector-button {
+    min-height: 47px;
+    margin-right: 10px;
+    padding: 12px 24px;
+    border: 0px;
+    border-radius: 0px;
+    background-color: var(--forest);
+    color: var(--paper);
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+}
 
+/* selfexplanatory*/
+#profilePicture::file-selector-button:hover {
+    background-color: var(--green);
+}
 /* the buttons in the header are smaller than the form buttons */
 .button-small {
     min-height: 42px;

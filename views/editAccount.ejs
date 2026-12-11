@@ -13,8 +13,19 @@
         
         <section class="content-card">
             <h1>Edit Account</h1>
-			
-            <form class="auth-form account-edit-form" action="/user/account/edit" method="POST">
+			<form class="auth-form account-edit-form" 
+                action="/user/account/edit" 
+                method="POST"
+                enctype="multipart/form-data">
+                
+                <div class="form-field">
+                    <label for="profilePicture">Change your profile picture</label>
+                    <input type="file" id="profilePicture" name="profilePicture"
+                    accept="image/jpeg,image/png,image/webp"
+                    aria-describedby="pictureHint">
+                    <small id="pictureHint">JPEG, PNG, WebP up to 5MB.</small>
+                    <div class="field-error" role="alert"><%= ProfileError %></div>
+                </div>        
 
                 <div class ="form-field"> <%# unmutable username %>
                     <label for="username">Username</label>
@@ -55,9 +66,8 @@
                     <label for="birthday">Birthday</label>
 					<input type="date" id="birthday" name="birthday"
                     aria-describedby="birthdayHint">
-                    <small id="birthdayHint">Current birthday: <%= birthday ?? 'Not set' %></small>
+                    <small id="birthdayHint">Current birthday: <%= birthday?.toDateString() ?? 'Not set' %></small>
                 </div>
-
 
 				<div class="account-edit-actions"> <%# cancel or post changes %>
 					<a class="button" href="/user/account">Cancel Modifications</a>

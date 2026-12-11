@@ -7,7 +7,8 @@ CREATE TABLE IF NOT EXISTS users (
     "firstName" TEXT,
     "lastName" TEXT,
     gender TEXT,
-    birthday DATE
+    birthday DATE,
+    "profilePictureUrl" TEXT
 );
 
 

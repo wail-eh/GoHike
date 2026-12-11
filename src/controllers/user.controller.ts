@@ -6,7 +6,14 @@ import { requireLogin } from '../middleware/requireLogin';
 import { requireGuest } from '../middleware/requireGuest';
 import { FollowModel } from '../models/follow.model';
 import { DatabaseError } from 'pg';
+import multer = require('multer');
+const sharp = require('sharp');
 
+/*Parse for to get picture and check for size and format*/ 
+const parseAccountEditForm = multer({
+    storage: multer.memoryStorage(),
+    limits: {fileSize: 5 * (2**20), files: 1, fields: 6}
+}).single('profilePicture');
 
 function isUniqueViolationError(error: unknown, constraint: string): boolean {
     return error instanceof DatabaseError 
@@ -40,7 +47,9 @@ export class UserController extends BaseController {
             this.editAccountGet(req, res).catch(next);
         });
         this.router.post('/account/edit', requireLogin, (req, res, next) => {
-            this.editAccountPost(req, res).catch(next);
+            parseAccountEditForm(req, res, error => {
+                this.editAccountPost(req, res, error).catch(next);
+            })
         });
     }
 
@@ -141,7 +150,8 @@ export class UserController extends BaseController {
                 firstName: inputs.get("firstName"),
                 lastName: inputs.get("lastName"),
                 gender: inputs.get("gender") as Gender,
-                birthday: inputs.get("birthday")
+                birthday: inputs.get("birthday"),
+                profilePictureUrl: null
             };
             let user: User;
             try {
@@ -264,7 +274,8 @@ export class UserController extends BaseController {
             gender: user.gender,
             email: user.email, 
             followers: followers, 
-            following: following
+            following: following,
+            profilePictureUrl: user.profilePictureUrl
         });
     }
 
@@ -277,6 +288,7 @@ export class UserController extends BaseController {
             lastName: user.lastName,
             gender: user.gender,
             birthday: user.birthday,
+            profilePictureUrl: user.profilePictureUrl,
             email: user.email,
             emailError: emailError,
             ProfileError: ProfileError
@@ -293,13 +305,22 @@ export class UserController extends BaseController {
     }
 
     //** Updates the user's account information, if valid */
-    async editAccountPost(req: express.Request, res: express.Response) {
+    async editAccountPost(req: express.Request, res: express.Response, UploadError?: unknown) {
         const user = await this.getAccountUser(req, res);
         if (!user) {
             // is already checked; 
             return;
         }
 
+        if (UploadError) {
+            const msg = UploadError instanceof multer.MulterError 
+                && UploadError.code === 'LIMIT_FILE_SIZE'
+                ? 'The profile picture must be 5MB or smaller.'
+                : 'uploading failed.';
+            this.renderEditAccount(res.status(400), user, '', msg);
+            return;
+        }
+        
         const readText = (value: unknown): string =>
             typeof value === 'string' ? value.trim() : '';
 
@@ -309,12 +330,14 @@ export class UserController extends BaseController {
         const lastName = readText(body.lastName);
         const gender = readText(body.gender);
         const birthday = readText(body.birthday);
-        
+        let profilePictureUrl: string | null = null;
+
         //no chanegs made, no db query
-        if (!email && !firstName && !lastName && !gender && !birthday) {
+        if (!email && !firstName && !lastName && !gender && !birthday && !req.file) {
             res.status(400).send('No changes made.');
             return;
         }
+
         if (email && !this._isEmailValid(email)) {
             this.renderEditAccount(res.status(400), user, "Please enter a valid email address.");
             return;
@@ -327,7 +350,28 @@ export class UserController extends BaseController {
             this.renderEditAccount(res.status(400), user,"", "Please enter a valid birthday.");
             return;
         }
+
         
+
+        /* requests (image) file; no file, skips and go to next try*/
+        if (req.file) {
+            try {
+                const image = sharp(req.file.buffer, {limitInputPixels: 40_000_000});
+                const { format } = await image.metadata(); 
+
+                if (format !== 'jpeg' && format !== 'png' && format !== 'webp') {
+                    this.renderEditAccount(res.status(400), user, '', 'Invalid format, picture should be JPEG, PNG or WebP.');
+                    return;
+                }
+                const picture = await image.resize(256,256).webp().toBuffer();
+                profilePictureUrl = 'data:image/webp;base64,' + picture.toString('base64');
+            } catch (error) {
+                console.error('Profile')
+                this.renderEditAccount(res.status(400), user, '', 'Image could not be uploaded. Try another image.');
+                return;
+            }
+        }
+
         //try to update the user profile
         try {
             const updated = await new UserModel().updateProfile(user.id, {
@@ -335,7 +379,8 @@ export class UserController extends BaseController {
                 firstName: firstName || null,
                 lastName: lastName || null,
                 gender: gender || null,
-                birthday: birthday || null
+                birthday: birthday || null,
+                profilePictureUrl: profilePictureUrl
             });
 
             //user has been deleted from the database, they get logged out and redirected
@@ -345,10 +390,13 @@ export class UserController extends BaseController {
                 return;
             }   
         } catch (error) {
-            if (!isUniqueViolationError(error, "users_email_not_unique")) {
+            if (!isUniqueViolationError(error, "users_email_unique")) {
                 throw error
             }
-            this.renderEditAccount(res.status(409), user, "This email is already used by another account. Please use a different email address.");
+            this.renderEditAccount(res.status(409), 
+                user, 
+                "This email is already used by another account. Please use a different email address."
+            );
             return;
         }
         res.redirect(303, '/user/account');

@@ -10,6 +10,7 @@ export type Gender = 'male' | 'female' | 'unspecified';
  * @param {string | null} lastName - the account holder's last name (optional)
  * @param {Gender | null} gender - the account holder's gender (optional)
  * @param {string | null} birthday - the account holder's birthday (optional)
+ * @param {string | null} profilePictureUrl - the account holds a porfile picture (optional, after account creation)
  */
 export interface NewUser {
     username: string;
@@ -19,6 +20,7 @@ export interface NewUser {
     lastName?: string | null;
     gender?: Gender | null;
     birthday?: string | null;
+    profilePictureUrl: string | null;
 }
 
 /** A store account includes its UUID. */
@@ -28,15 +30,15 @@ export interface User extends NewUser {
 
 // We use double quotes to make sure the column names are case-sensitive (so they match the schema).
 // We also cast the birthday to text so that it is returned as a string instead of a Date object.
-const accountColumns = `id, username, email, "passwordHash", "firstName", "lastName", gender, birthday::text`;
+const accountColumns = `id, username, email, "passwordHash", "firstName", "lastName", gender, birthday, "profilePictureUrl"`;
 
 export class UserModel {
     /** Create an account and insert into the database. The password should already be hashed */
     async create(input: NewUser) {
         const result = await pool.query<User>(
             `INSERT INTO users
-                (id, username, email, "passwordHash", "firstName", "lastName", gender, birthday)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+                (id, username, email, "passwordHash", "firstName", "lastName", gender, birthday, "profilePictureUrl")
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
              RETURNING ${accountColumns}`,
              // query() needs the parameter values as an array
             [crypto.randomUUID(), // generate a UUID for the user
@@ -46,7 +48,8 @@ export class UserModel {
                 input.firstName || null,
                 input.lastName || null,
                 input.gender || null,
-                input.birthday || null]
+                input.birthday || null,
+                input.profilePictureUrl || null]
         );
         return result.rows[0];
     }
@@ -56,7 +59,8 @@ export class UserModel {
         firstName?: string | null,
         lastName?: string | null,
         gender?: Gender | null,
-        birthday?: string | null 
+        birthday?: string | null,
+        profilePictureUrl?: string | null
     }) {
         const result = await pool.query(
             `UPDATE users 
@@ -64,14 +68,16 @@ export class UserModel {
                 "firstName" = COALESCE($2, "firstName"), 
                 "lastName" = COALESCE($3, "lastName"),
                 gender = COALESCE($4, gender),
-                birthday = COALESCE($5, birthday)
-            WHERE id = $6`,
+                birthday = COALESCE($5, birthday),
+                "profilePictureUrl" = COALESCE($6, "profilePictureUrl")
+            WHERE id = $7`,
             [
                 changes.email?.trim().toLowerCase() || null,
                 changes.firstName || null,
                 changes.lastName || null,
                 changes.gender || null,
                 changes.birthday || null,
+                changes.profilePictureUrl || null,
                 id
             ]
         );
