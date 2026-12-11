@@ -3,13 +3,13 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>New guide - GoHike</title>
+	<title><%= pageTitle %> - GoHike</title>
 	<link rel="stylesheet" href="/css/guides.css">
 </head>
 <body>
 	<%- include('reuse/navigation') %>
-	<h1>Create a new guide</h1>
-	<form action="/guides/create" method="POST">
+	<h1><%= pageTitle %></h1>
+	<form action="<%= formAction %>" method="POST">
 		<table>
 			<tr>
 				<td>*Title:</td>
@@ -77,7 +77,7 @@
 			</tr>
 
 			<tr>
-				<td><input type="submit" value="Create guide" /></td>
+				<td><input type="submit" value="<%= buttonText %>" /></td>
 			</tr>
 		</table>
 	</form>

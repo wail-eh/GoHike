@@ -216,3 +216,16 @@ li a:visited {
         margin-left: 0.5rem;
     }
 }
+
+.edit-guide-button {
+    display: inline-block;
+    padding: 0.5rem 1.2rem;
+    background-color: #2f6b3a;
+    color: white;
+    border-radius: 4px;
+    text-decoration: none;
+}
+
+.edit-guide-button:hover {
+    background-color: #24532d;
+}

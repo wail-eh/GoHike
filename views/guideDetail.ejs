@@ -10,6 +10,9 @@
 	<%- include('reuse/navigation') %>
 	<h1><%= guide.title %></h1>
 	<p>By <%= guide.authorUsername %> on <%= guide.createdAt.toLocaleDateString() %></p>
+	<% if (guide.authorId === userId) { %>
+	   <a class="edit-guide-button" href="/guides/<%= guide.id %>/edit">Edit guide</a>
+	<% } %>
 	<p>
 		Location: <%= guide.location %><br>
 		Difficulty: <%= guide.difficulty %><br>
