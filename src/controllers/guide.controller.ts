@@ -18,9 +18,7 @@ export class GuideController extends BaseController {
         this.router.post("/create", requireLogin, (req, res, next) => {
             this.createPost(req, res).catch(next);
         });
-        this.router.get("/search", (req, res, next) => {
-            this.searchJson(req, res).catch(next);
-        });
+       
         this.router.get("/:id", (req, res, next) => {
             this.detail(req, res).catch(next);
         });
@@ -60,37 +58,7 @@ export class GuideController extends BaseController {
         }
         await this._showGuidePage(req, res, guide, new Map(), new Map());
     }
-    // checks the search filters and sends the matching guides as json for the ajax search
-    async searchJson(req: express.Request, res: express.Response) {
-        const errors: string[] = [];
-
-        const text = String(req.query.text || "").trim();
-        if (text.length > 100) {
-            errors.push("The search text can be at most 100 characters.");
-        }
-
-        const difficulty = String(req.query.difficulty || "");
-        if (difficulty !== "" && !["easy", "moderate", "hard"].includes(difficulty)) {
-            errors.push("The difficulty must be easy, moderate or hard.");
-        }
-
-        let maxDuration: number | null = null;
-        if (req.query.maxDuration) {
-            maxDuration = Number(req.query.maxDuration);
-            if (!Number.isInteger(maxDuration) || maxDuration <= 0) {
-                errors.push("The maximum duration must be a whole number of minutes, greater than 0.");
-            }
-        }
-
-        if (errors.length > 0) {
-            res.status(400).json({ errors });
-            return;
-        }
-
-        const guideModel = new GuideModel();
-        const guides = await guideModel.search(text, difficulty, maxDuration);
-        res.json(guides);
-    }
+    
     // shows the empty form to make a new guide
     createGet(req: express.Request, res: express.Response) {
         res.render("createGuide", {
