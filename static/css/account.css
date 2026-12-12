@@ -30,11 +30,21 @@
     padding-top: 6px;
 }
 
+/* profile pic*/
 .profile-picture  {
-    width: 120px;
-    height: 120px;
+    width: 8rem;
+    height: 8rem;
     border-radius: 50%;
     object-fit: cover;
+}
+#pic-button-gap {
+    margin-bottom: 0;
+
+}
+/* socials */
+#follow-button {
+    min-width: 8rem;
+    transition: background-color 150ms ease;
 }
 
 .account-details .social dt {

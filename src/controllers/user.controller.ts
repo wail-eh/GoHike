@@ -51,6 +51,14 @@ export class UserController extends BaseController {
                 this.editAccountPost(req, res, error).catch(next);
             })
         });
+
+        this.router.get('/profile/:id', requireLogin, (req, res, next) => {
+            this.profileGet(req, res).catch(next);
+        });
+
+        this.router.post('/profile/:id/follow', requireLogin, (req, res, next) =>{
+            this.profileFollowPost(req, res).catch(next);
+        });
     }
 
     /** Display an empty registration form. */
@@ -242,7 +250,8 @@ export class UserController extends BaseController {
             res.redirect('/');
         });
     }
-    /** Helper function to retrieve the user's account information */
+
+    /** Helper function to retrieve the user's account information form the db */
     private async getAccountUser(req: express.Request, res: express.Response) {
         // requireLogin has already checked that we have a userId in the session
         const user = await new UserModel().findById(req.session.userId!);
@@ -253,7 +262,6 @@ export class UserController extends BaseController {
         }
         return user;
     }
-
     
     /** Show the account page after requireLogin lets the request through. */
     async accountGet(req: express.Request, res: express.Response) {
@@ -279,8 +287,7 @@ export class UserController extends BaseController {
         });
     }
 
-
-
+    /** helper for below*/
     private renderEditAccount(res: express.Response, user: User, emailError = '', ProfileError = '') {
         res.render('editAccount', {
             username: user.username, 
@@ -402,6 +409,67 @@ export class UserController extends BaseController {
         res.redirect(303, '/user/account');
     }
 
+    async profileGet(req: express.Request, res: express.Response) {
+        const profileId = req.params.id;
+        const user = await new UserModel().findById(profileId);
+        const viewerId = req.session.userId!;
+
+        if (!user) {
+            res.status(404).send('Profile Not found. (ID doesnt match any existing user)')
+            return;
+        }
+
+        /** user shouldnt try to look at his own profileView */
+        if (user.id === viewerId) {
+            res.redirect(303, '/user/account');
+            return;
+        }
+
+        const { id, username, profilePictureUrl } = user;
+        const followModel = new FollowModel();
+        const followers = await followModel.countFollowers(id);
+        const following = await followModel.countFollowing(id);
+        const isFollower = await followModel.isFollower(viewerId, id);
+
+        res.render('profileView', {
+            username: username,
+            profile: {username, id, profilePictureUrl},
+            followers: followers,
+            following: following,
+            isFollower: isFollower
+        });
+        
+    }
+
+    async profileFollowPost(req: express.Request, res: express.Response) {
+        const followerId = req.session.userId!;
+        const action = req.body?.action;
+
+        if (action !== 'follow' && action !== 'unfollow') {
+            res.status(400).json({ error: 'Invalid follow action'});
+            return;
+        }
+
+        const targetUser = await new UserModel().findById(req.params.id);
+
+        if (!targetUser) {
+            res.status(404).send('User not found');
+            return;
+        }
+
+        if (followerId === targetUser.id) {
+            res.status(400).json({error: "You can't follow yourself"})
+            return;
+        }
+
+        const followModel = new FollowModel();
+        const setFollow = action === 'follow'; /** might need revision */
+
+        await followModel.setFollowing(followerId, targetUser.id, setFollow);
+
+        const followers = await followModel.countFollowers(targetUser.id)
+        res.json({ isFollower: setFollow, followers });
+    }
 
     /**
 	 * Check if a string is actually provided

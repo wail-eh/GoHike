@@ -9,7 +9,7 @@
 <body>
 	<%- include('reuse/navigation') %>
 	<h1><%= guide.title %></h1>
-	<p>By <a href="/user/profile/<%= guide.authorId %>"></a><%= guide.authorUsername %> 
+	<p>By <a href="/user/profile/<%= guide.authorId %>"><%= guide.authorUsername %></a>
 		on <%= guide.createdAt.toLocaleDateString() %></p>
 	<p>
 		Location: <%= guide.location %><br>

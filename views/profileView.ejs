@@ -22,18 +22,30 @@
                     </div>
                 </dl>
 
-                <dl>
+                <dl id="pic-button-gap">
                     <div>
                         <dt></dt> <%# custom/default profile picture %>
                         <dd><img class="profile-picture" 
                         src="<%= profile.profilePictureUrl || '/css/defaultpp.webp' %>" 
                         alt=""></dd>
                     </div>
-                    <input type="button" name="follow">
-                    <%# follow button here %>
+                </dl>    
+                <dl>
+                    <div>                    
+                        <button 
+                            class="button" type="button" id="follow-button" 
+                            data-url="/user/profile/<%= profile.id %>/follow"
+                            value="<%= isFollower ? 'unfollow' : 'follow' %>"
+                        >
+                        <%= isFollower ? 'Unfollow' : 'Follow' %>
+                        </button>
+                        <span id="follow-error" role="status"></span>
+                    </div>
+                </dl>
+                <dl>
                     <div class="social">
                         <dt>Followers</dt>
-                        <dd><%= followers %></dd>
+                        <dd id='follower-count'><%= followers %></dd>
                     </div>
                     <div class="social">
                         <dt>Following</dt>
@@ -47,7 +59,7 @@
             <div class="account-activity">
                 <%
                     const activityTabs = [
-                        { id: 'your-trails', label: 'Your Trails', count: 0, emptyMessage: 'No trails yet.' },
+                        { id: 'trails', label: username + "'s Trails", count: 0, emptyMessage: 'No trails yet.' },
                         { id: 'lists', label: 'Lists', count: 0, emptyMessage: 'No lists yet.' },
                         { id: 'planned-trails', label: 'Planned trails', count: 0, emptyMessage: 'No planned trails yet.' },
                         { id: 'statistics', label: 'Statistics', emptyMessage: 'No hiking statistics yet.' },
@@ -56,7 +68,7 @@
                 
                 <div class="account-tabs" role="tablist" aria-label="Hiking activity">
                     <% activityTabs.forEach((tab, index) => { %>
-                        <button 
+                        <button
                             class="account-tab" 
                             type="button" 
                             role="tab"
