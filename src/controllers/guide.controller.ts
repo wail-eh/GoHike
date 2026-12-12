@@ -2,6 +2,7 @@ import * as express from 'express';
 import { GuideModel } from '../models';
 import { BaseController } from './base.controller';
 import { requireLogin } from '../middleware/requireLogin';
+import { InvalidGpxError, parseGpx } from '../routes/gpx';
 
 export class GuideController extends BaseController {
 
@@ -17,9 +18,35 @@ export class GuideController extends BaseController {
         this.router.post("/create", requireLogin, (req, res, next) => {
             this.createPost(req, res).catch(next);
         });
+        this.router.post("/routes/gpx", requireLogin,
+            express.raw({ type: "application/gpx+xml", limit: "10mb" }),
+            this.parseGpxPost.bind(this)
+        );
         this.router.get("/:id", (req, res, next) => {
             this.detail(req, res).catch(next);
         });
+    }
+
+    /** Validate a selected GPX file and return its route geometry. */
+    private parseGpxPost(req: express.Request, res: express.Response, next: express.NextFunction) {
+        const file = req.body;
+
+        // we check that it actually has file bytes before trying to parse it, because express.raw() could give an empty buffer
+        if (!Buffer.isBuffer(file) || file.length === 0) {
+            res.status(400).json({ error: "Please choose a GPX file." });
+            return;
+        }
+
+        // then we try to parse it and if it fails we return a 400 error with the message from the InvalidGpxError
+        try {
+            res.json({ route: parseGpx(req.body) });
+        } catch (error) {
+            if (error instanceof InvalidGpxError) {
+                res.status(400).json({ error: error.message });
+                return;
+            }
+            next(error);
+        }
     }
 
     async list(req: express.Request, res: express.Response) {

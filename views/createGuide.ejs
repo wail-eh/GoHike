@@ -5,6 +5,7 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>New guide - GoHike</title>
 	<%- include('reuse/guideMapAssets') %>
+	<script defer src="/js/guide-gpx.js"></script>
 	<link rel="stylesheet" href="/css/guides.css">
 </head>
 <body>
@@ -82,6 +83,7 @@
 					<div id="guide-map" class="guide-map"></div>
 					<label for="gpxFile">Upload GPX file</label>
 					<input type="file" id="gpxFile" accept=".gpx">
+					<div id="gpxStatus" role="status"></div>
 				</td>
 			</tr>
 
