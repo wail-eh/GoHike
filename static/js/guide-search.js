@@ -7,7 +7,7 @@ searchForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
     const params = new URLSearchParams(new FormData(searchForm));
-    const response = await fetch("/guides/search?" + params.toString());
+    const response = await fetch("/api/guides?" + params.toString());
     const data = await response.json();
 
     if (!response.ok) {

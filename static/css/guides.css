@@ -229,3 +229,28 @@ li a:visited {
 .edit-guide-button:hover {
     background-color: #24532d;
 }
+
+/* api documentation page */
+.api-table {
+    border-collapse: collapse;
+    width: 100%;
+    margin-bottom: 1rem;
+}
+
+.api-table th,
+.api-table td {
+    border: 1px solid #ccc;
+    padding: 0.4rem;
+    text-align: left;
+}
+
+.api-table th {
+    background-color: #f3f7f3;
+}
+
+pre {
+    background-color: #f4f4f4;
+    padding: 1rem;
+    border-radius: 8px;
+    overflow-x: auto;
+}
