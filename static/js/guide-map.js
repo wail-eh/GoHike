@@ -26,8 +26,15 @@ function initializeGuideMap() {
 /** Let users add, move, remove and clear points on the route map. */
 function initializeRoutePoints(map, userId) {
     const clearButton = document.getElementById('clear-route-points');
+    const routeStatus = document.getElementById('mapRouteStatus');
     const markers = [];
     const draftKey = userId ? `gohike:route-draft:${userId}` : null;
+
+    // make clicks be able to go through the route line so users can still add points on it
+    const routeLayer = L.geoJSON(null, { interactive: false }).addTo(map);
+
+    let routeTimer;
+    let pendingRouteRequest;
 
     // save only the coordinates because the markers get rebuilt when we restore the draft
     function saveDraft() {
@@ -83,6 +90,66 @@ function initializeRoutePoints(map, userId) {
         });
     }
 
+    // first we clear the old line + give edits a moment to finish before sending another request
+    function updateRoutePreview() {
+        clearTimeout(routeTimer);
+        pendingRouteRequest?.abort();
+        routeLayer.clearLayers();
+        routeStatus.textContent = '';
+
+        if (markers.length < 2) {
+            return;
+        }
+
+        routeStatus.textContent = 'Calculating hiking route...';
+        routeTimer = setTimeout(calculateRoute, 250);
+    }
+
+    /** Request the path through the current markers and draw it on the map. */
+    async function calculateRoute() {
+        pendingRouteRequest = new AbortController();
+        const signal = pendingRouteRequest.signal;
+        const fallbackMessage = 'Could not calculate the hiking route. Please try again.';
+
+        // keep the marker order and send the coordinates in the GeoJSON order
+        const coordinates = markers.map(marker => {
+            const { lng, lat } = marker.getLatLng();
+            return [lng, lat];
+        });
+
+        try {
+            const response = await fetch('/guides/routes/openrouteservice', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ coordinates }),
+                signal
+            });
+            const result = await response.json();
+
+            // the points could have changed while we were waiting for the response
+            if (signal.aborted) {
+                return;
+            }
+            if (!response.ok) {
+                routeStatus.textContent = result.error ?? fallbackMessage;
+                return;
+            }
+
+            routeLayer.addData(result.route);
+            routeStatus.textContent = '';
+        } catch {
+            if (!signal.aborted) {
+                routeStatus.textContent = fallbackMessage;
+            }
+        }
+    }
+
+    // keep the draft and preview in sync whenever the points change
+    function routePointsChanged() {
+        saveDraft();
+        updateRoutePreview();
+    }
+
     // add a draggable marker for a new click or for a point restored from a draft
     // latlng is the latitude and longitude where the marker is placed
     // the tooltip shows the point's label and the popup has a button to remove the marker
@@ -90,8 +157,8 @@ function initializeRoutePoints(map, userId) {
     function addMarker(latlng) {
         const marker = L.marker(latlng, { draggable: true }).addTo(map);
         marker.bindTooltip('', { permanent: true, direction: 'top' });
-        // save the draft when the user moves a marker
-        marker.on('dragend', saveDraft);
+        // save the draft and recalculate after the user finishes moving a marker
+        marker.on('dragend', routePointsChanged);
 
         const removeButton = document.createElement('button');
         removeButton.type = 'button';
@@ -102,7 +169,7 @@ function initializeRoutePoints(map, userId) {
             markers.splice(markers.indexOf(marker), 1);
             marker.remove();
             updateLabels();
-            saveDraft();
+            routePointsChanged();
         });
         marker.bindPopup(removeButton);
 
@@ -113,7 +180,7 @@ function initializeRoutePoints(map, userId) {
     map.on('click', event => {
         addMarker(event.latlng);
         updateLabels();
-        saveDraft();
+        routePointsChanged();
     });
 
     // clear all markers from the map and reset the markers array if the user clicks the clear button
@@ -121,7 +188,7 @@ function initializeRoutePoints(map, userId) {
         markers.forEach(marker => marker.remove());
         markers.length = 0;
         updateLabels();
-        saveDraft();
+        routePointsChanged();
     });
 
     const draft = readDraft();
@@ -131,6 +198,7 @@ function initializeRoutePoints(map, userId) {
     if (draft.length > 0) {
         map.fitBounds(draft, { padding: [20, 20], maxZoom: 15 });
     }
+    updateRoutePreview();
 }
 
 initializeGuideMap();
