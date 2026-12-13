@@ -8,25 +8,34 @@
 </head>
 <body>
 	<%- include('reuse/navigation') %>
-	<h1><%= guide.title %></h1>
-	<p>By <%= guide.authorUsername %> on <%= guide.createdAt.toLocaleDateString() %></p>
-	<% if (guide.authorId === userId) { %>
-	   <a class="edit-guide-button" href="/guides/<%= guide.id %>/edit">Edit guide</a>
-	<% } %>
-	<p>
-		Location: <%= guide.location %><br>
-		Difficulty: <%= guide.difficulty %><br>
-		Estimated duration: <%= guide.durationMinutes %> minutes
-	</p>
-	<h2>Description</h2>
-	<p class="description"><%= guide.description %></p>
+	<article itemscope itemtype="https://schema.org/CreativeWork">
+		<h1 itemprop="name"><%= guide.title %></h1>
+		<p>
+			By <span itemprop="author"><%= guide.authorUsername %></span>
+			on <time itemprop="dateCreated" datetime="<%= guide.createdAt.toISOString() %>"><%= guide.createdAt.toLocaleDateString() %></time>
+		</p>
+		<% if (guide.authorId === userId) { %>
+			<a class="edit-guide-button" href="/guides/<%= guide.id %>/edit">Edit guide</a>
+		<% } %>
+		<p>
+			Location: <span itemprop="contentLocation"><%= guide.location %></span><br>
+			Difficulty: <%= guide.difficulty %><br>
+			Estimated duration: <%= guide.durationMinutes %> minutes
+			<meta itemprop="timeRequired" content="PT<%= guide.durationMinutes %>M">
+		</p>
+		<h2>Description</h2>
+		<p class="description" itemprop="description"><%= guide.description %></p>
 
-	<h2>Reviews</h2>
-	<% if (summary.count === 0) { %>
-		<p>No reviews yet.</p>
-	<% } else { %>
-		<p class="rating-summary">Average rating: <%= summary.average %> / 5 (<%= summary.count %> reviews)</p>
-	<% } %>
+		<h2>Reviews</h2>
+		<% if (summary.count === 0) { %>
+			<p>No reviews yet.</p>
+		<% } else { %>
+			<p class="rating-summary" itemprop="aggregateRating" itemscope itemtype="https://schema.org/AggregateRating">
+				Average rating: <span itemprop="ratingValue"><%= summary.average %></span> / <span itemprop="bestRating">5</span>
+				(<span itemprop="reviewCount"><%= summary.count %></span> reviews)
+			</p>
+		<% } %>
+	</article>
 
 	<p class="error"><%= reviewErrors.get("reviewError") %></p>
 
@@ -101,4 +110,3 @@
 
 	<a href="/guides">Back to all guides</a>
 </body>
-</html>
