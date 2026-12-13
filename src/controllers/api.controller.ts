@@ -10,12 +10,18 @@ export class ApiController extends BaseController {
     }
 
     initializeRoutes() {
+        this.router.get("", this.docs.bind(this));
         this.router.get("/guides", (req, res, next) => {
             this.getGuides(req, res).catch(next);
         });
         this.router.get("/guides/:id", (req, res, next) => {
             this.getGuide(req, res).catch(next);
         });
+    }
+
+    // shows the page that explains how to use the api
+    docs(req: express.Request, res: express.Response) {
+        res.render("apiDocs");
     }
 
     // sends the guides as json
