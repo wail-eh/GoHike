@@ -1,5 +1,5 @@
 import * as express from 'express';
-import { GuideModel } from '../models';
+import { GuideModel, ReviewModel } from '../models';
 import { BaseController } from './base.controller';
 
 // the public api that gives the guides as json to other programs
@@ -12,6 +12,9 @@ export class ApiController extends BaseController {
     initializeRoutes() {
         this.router.get("/guides", (req, res, next) => {
             this.getGuides(req, res).catch(next);
+        });
+        this.router.get("/guides/:id", (req, res, next) => {
+            this.getGuide(req, res).catch(next);
         });
     }
 
@@ -47,5 +50,26 @@ export class ApiController extends BaseController {
         const guideModel = new GuideModel();
         const guides = await guideModel.search(text, difficulty, maxDuration);
         res.json(guides);
+    }
+
+    // sends one guide as json with its rating its reviews and their replies
+    // if the guide does not exist i send status 404
+    async getGuide(req: express.Request, res: express.Response) {
+        const guide = await new GuideModel().findById(req.params.id);
+        if (!guide) {
+            res.status(404).json({ error: "Guide not found." });
+            return;
+        }
+
+        const reviewModel = new ReviewModel();
+        const summary = await reviewModel.getSummary(guide.id);
+        const reviews = await reviewModel.findByGuide(guide.id);
+
+        res.json({
+            guide: guide,
+            averageRating: summary.average,
+            reviewCount: summary.count,
+            reviews: reviews
+        });
     }
 }
