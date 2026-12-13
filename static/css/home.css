@@ -1,0 +1,75 @@
+/* the big picture at the top of the home page */
+.hero {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 420px;
+    padding: 24px 16px;
+    border-radius: 18px;
+    background-image: url("/images/hero.jpg");
+    background-size: cover;
+    background-position: center;
+}
+
+/* i put a dark box behind the text because white text is hard to read on the clouds */
+.hero-box {
+    max-width: 520px;
+    padding: 28px 24px;
+    border-radius: 18px;
+    background-color: rgba(31, 58, 48, 0.85);
+    color: var(--paper);
+    text-align: center;
+}
+
+.hero-box p {
+    margin: 0 0 24px;
+}
+
+.hero-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+}
+
+/* light buttons so they stand out on the dark box */
+.hero-buttons .button {
+    background-color: var(--paper);
+    color: var(--forest);
+}
+
+.hero-buttons .button:hover {
+    background-color: var(--green);
+    color: var(--paper);
+}
+
+.home-info {
+    margin-top: 24px;
+}
+
+.home-info h2 {
+    margin: 0 0 12px;
+    color: var(--forest);
+}
+
+.home-steps {
+    margin: 0 0 24px;
+    padding-left: 20px;
+    line-height: 1.6;
+}
+
+.photo-credit {
+    color: var(--green);
+    font-size: 13px;
+}
+
+/* on a computer the picture can be bigger */
+@media (min-width: 601px) {
+    .hero {
+        min-height: 520px;
+    }
+
+    .hero-box {
+        padding: 40px;
+    }
+}

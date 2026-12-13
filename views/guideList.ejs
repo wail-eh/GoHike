@@ -1,66 +1,68 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>Guides - GoHike</title>
+	<link rel="stylesheet" href="/css/style.css">
 	<link rel="stylesheet" href="/css/guides.css">
 </head>
-	
 <body>
 	<%- include('reuse/navigation') %>
-	<h1>Hiking guides</h1>
+	<main class="page-main">
+		<section class="content-card">
+			<h1>Hiking guides</h1>
 
-	<form id="searchForm">
-		<p class="search-field">
-			<label for="searchText">Search</label>
-			<input type="text" id="searchText" name="text" maxlength="100" placeholder="Title, description or location">
-		</p>
+			<form id="searchForm">
+				<p class="search-field">
+					<label for="searchText">Search</label>
+					<input type="text" id="searchText" name="text" maxlength="100" placeholder="Title, description or location">
+				</p>
 
-		<p class="search-field">
-			<label for="searchDifficulty">Difficulty</label>
-			<select id="searchDifficulty" name="difficulty">
-				<option value="">Any difficulty</option>
-				<option value="easy">Easy</option>
-				<option value="moderate">Moderate</option>
-				<option value="hard">Hard</option>
-			</select>
-		</p>
+				<p class="search-field">
+					<label for="searchDifficulty">Difficulty</label>
+					<select id="searchDifficulty" name="difficulty">
+						<option value="">Any difficulty</option>
+						<option value="easy">Easy</option>
+						<option value="moderate">Moderate</option>
+						<option value="hard">Hard</option>
+					</select>
+				</p>
 
-		<p class="search-field">
-			<label for="searchMaxDuration">Max duration (minutes)</label>
-			<input type="number" id="searchMaxDuration" name="maxDuration" min="1">
-		</p>
+				<p class="search-field">
+					<label for="searchMaxDuration">Max duration (minutes)</label>
+					<input type="number" id="searchMaxDuration" name="maxDuration" min="1">
+				</p>
 
-		<button type="submit">Search</button>
-	</form>
+				<button type="submit">Search</button>
+			</form>
 
-	<div id="results">
-		<% if (guides.length === 0) { %>
-			<p>No guides available yet.</p>
-			<a href="/guides/create">Create the first guide</a>
-		<% } else { %>
-			<ul>
-				<% guides.forEach(guide => { %>
-					<li>
-						<a href="/guides/<%= guide.id %>"><%= guide.title %></a>
-						<p>
-							Location: <%= guide.location %><br>
-							Difficulty: <%= guide.difficulty %><br>
-							Estimated duration: <%= guide.durationMinutes %> minutes<br>
-							<% if (guide.reviewCount === 0) { %>
-								Rating: no reviews yet
-							<% } else { %>
-								Rating: <%= guide.averageRating %> / 5 (<%= guide.reviewCount %> reviews)
-							<% } %>
-						</p>
-					</li>
-				<% }) %>
-			</ul>
-		<% } %>
-	</div>
+			<div id="results">
+				<% if (guides.length === 0) { %>
+					<p>No guides available yet.</p>
+					<a href="/guides/create">Create the first guide</a>
+				<% } else { %>
+					<ul>
+						<% guides.forEach(guide => { %>
+							<li>
+								<a href="/guides/<%= guide.id %>"><%= guide.title %></a>
+								<p>
+									Location: <%= guide.location %><br>
+									Difficulty: <%= guide.difficulty %><br>
+									Estimated duration: <%= guide.durationMinutes %> minutes<br>
+									<% if (guide.reviewCount === 0) { %>
+										Rating: no reviews yet
+									<% } else { %>
+										Rating: <%= guide.averageRating %> / 5 (<%= guide.reviewCount %> reviews)
+									<% } %>
+								</p>
+							</li>
+						<% }) %>
+					</ul>
+				<% } %>
+			</div>
+		</section>
+	</main>
 	<script src="/js/guide-search.js"></script>
 </body>
-
 </html>
