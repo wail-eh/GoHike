@@ -5,6 +5,9 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title><%= guide.title %> - GoHike</title>
 	<link rel="stylesheet" href="/css/guides.css">
+	<% if (clearDraftUserId) { %>
+		<script defer src="/js/guide-draft.js" data-clear-draft-user-id="<%= clearDraftUserId %>"></script>
+	<% } %>
 </head>
 <body>
 	<%- include('reuse/navigation') %>

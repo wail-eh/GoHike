@@ -4,6 +4,12 @@ import { BaseController } from './base.controller';
 import { requireLogin } from '../middleware/requireLogin';
 import { InvalidGpxError, parseGpx } from '../routes/gpx';
 
+declare module 'express-session' {
+    interface SessionData {
+        createdGuideId?: string;
+    }
+}
+
 export class GuideController extends BaseController {
 
     constructor() {
@@ -62,14 +68,22 @@ export class GuideController extends BaseController {
             res.status(404).render("guideNotFound");
             return;
         }
-        res.render("guideDetail", { guide });
+        let clearDraftUserId: string | undefined;
+        if (req.session.createdGuideId === guide.id && req.session.userId === guide.authorId) {
+            // tell the browser to clear its draft on the first visit after creating this guide
+            clearDraftUserId = req.session.userId;
+            delete req.session.createdGuideId;
+            res.set("Cache-Control", "no-store");
+        }
+
+        res.render("guideDetail", { guide, clearDraftUserId });
     }
 
     createGet(req: express.Request, res: express.Response) {
         res.render("createGuide", {
             errors: new Map(),
             inputs: new Map(),
-            routeDraftUserId: req.session.userId
+            draftUserId: req.session.userId
         });
     }
 
@@ -120,7 +134,7 @@ export class GuideController extends BaseController {
         }
 
         if (errors.size > 0) {
-            res.status(400).render("createGuide", { errors, inputs, routeDraftUserId: req.session.userId });
+            res.status(400).render("createGuide", { errors, inputs, draftUserId: req.session.userId });
             return;
         }
 
@@ -134,6 +148,7 @@ export class GuideController extends BaseController {
             durationMinutes: duration
         });
 
+        req.session.createdGuideId = id;
         res.redirect(`/guides/${id}`);
     }
 

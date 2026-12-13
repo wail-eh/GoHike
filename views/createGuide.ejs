@@ -6,12 +6,13 @@
 	<title>New guide - GoHike</title>
 	<%- include('reuse/guideMapAssets') %>
 	<script defer src="/js/guide-gpx.js"></script>
+	<script defer src="/js/guide-draft.js"></script>
 	<link rel="stylesheet" href="/css/guides.css">
 </head>
 <body>
 	<%- include('reuse/navigation') %>
 	<h1>Create a new guide</h1>
-	<form action="/guides/create" method="POST">
+	<form id="create-guide-form" action="/guides/create" method="POST" data-draft-user-id="<%= draftUserId %>" data-restore-details-draft="<%= errors.size === 0 %>">
 		<table>
 			<tr>
 				<td>*Title:</td>
@@ -81,7 +82,7 @@
 				<td>
 					<h2>Route</h2>
 					<p>You can add a route by either clicking on the map to add waypoints or by uploading a GPX file.</p>
-					<div id="guide-map" class="guide-map" data-route-draft-user-id="<%= routeDraftUserId %>"></div>
+					<div id="guide-map" class="guide-map"></div>
 					<p><button type="button" id="clear-route-points" class="route-point-action" disabled>Clear points</button></p>
 					<label for="gpxFile">Upload GPX file</label>
 					<input type="file" id="gpxFile" accept=".gpx">
@@ -91,6 +92,7 @@
 
 			<tr>
 				<td><input type="submit" value="Create guide" /></td>
+				<td><button type="button" id="discard-guide-draft">Discard draft</button></td>
 			</tr>
 		</table>
 	</form>

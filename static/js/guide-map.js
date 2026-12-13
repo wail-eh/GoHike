@@ -20,7 +20,7 @@ function initializeGuideMap() {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(map);
 
-    initializeRoutePoints(map, mapElement.dataset.routeDraftUserId);
+    initializeRoutePoints(map, mapElement.closest('form')?.dataset.draftUserId);
 }
 
 /** Let users add, move, remove and clear points on the route map. */
