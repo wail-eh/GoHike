@@ -3,6 +3,7 @@ import { GuideModel } from '../models';
 import { BaseController } from './base.controller';
 import { requireLogin } from '../middleware/requireLogin';
 import { InvalidGpxError, parseGpx } from '../routes/gpx';
+import { getHikingRoute, OpenRouteServiceError } from '../routes/openrouteservice';
 
 declare module 'express-session' {
     interface SessionData {
@@ -28,6 +29,13 @@ export class GuideController extends BaseController {
             express.raw({ type: "application/gpx+xml", limit: "10mb" }),
             this.parseGpxPost.bind(this)
         );
+        this.router.post("/routes/openrouteservice", requireLogin,
+            express.json({ limit: "10kb" }),
+            this.handleRouteJsonError,
+            (req: express.Request, res: express.Response, next: express.NextFunction) => {
+                this.calculateRoutePost(req, res).catch(next);
+            }
+        );
         this.router.get("/:id", (req, res, next) => {
             this.detail(req, res).catch(next);
         });
@@ -52,6 +60,33 @@ export class GuideController extends BaseController {
                 return;
             }
             next(error);
+        }
+    }
+
+    /** Return errors when the route request body cannot be parsed. */
+    private handleRouteJsonError(error: { type?: string }, _req: express.Request, res: express.Response, next: express.NextFunction) {
+        if (error.type === 'entity.parse.failed') {
+            res.status(400).json({ error: "Send route points in a valid JSON object." });
+            return;
+        }
+        if (error.type === 'entity.too.large') {
+            res.status(413).json({ error: "The route request is too large." });
+            return;
+        }
+        next(error);
+    }
+
+    /** Calculate a hiking route from the points chosen on the map. */
+    private async calculateRoutePost(req: express.Request, res: express.Response) {
+        try {
+            const route = await getHikingRoute(req.body?.coordinates);
+            res.json({ route });
+        } catch (error) {
+            if (error instanceof OpenRouteServiceError) {
+                res.status(error.status).json({ error: error.message });
+                return;
+            }
+            throw error;
         }
     }
 
