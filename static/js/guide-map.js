@@ -20,13 +20,51 @@ function initializeGuideMap() {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(map);
 
-    initializeRoutePoints(map);
+    initializeRoutePoints(map, mapElement.dataset.routeDraftUserId);
 }
 
 /** Let users add, move, remove and clear points on the route map. */
-function initializeRoutePoints(map) {
+function initializeRoutePoints(map, userId) {
     const clearButton = document.getElementById('clear-route-points');
     const markers = [];
+    const draftKey = userId ? `gohike:route-draft:${userId}` : null;
+
+    // save only the coordinates because the markers get rebuilt when we restore the draft
+    function saveDraft() {
+        if (!draftKey) {
+            return;
+        }
+
+        try {
+            if (markers.length === 0) {
+                localStorage.removeItem(draftKey);
+                return;
+            }
+
+            const points = markers.map(marker => marker.getLatLng());
+            localStorage.setItem(draftKey, JSON.stringify(points));
+        } catch {
+            // point editing should still work even if browser storage is unavailable
+            // so we ignore errors
+        }
+    }
+
+    // restore the draft from local storage if it exists, otherwise start with an empty map
+    function readDraft() {
+        if (!draftKey) {
+            return [];
+        }
+
+        try {
+            const points = JSON.parse(localStorage.getItem(draftKey) ?? '[]');
+            if (Array.isArray(points) && points.every(point => point && Number.isFinite(point.lat) && Number.isFinite(point.lng) && Math.abs(point.lat) <= 90)) {
+                return points;
+            }
+        } catch {
+            // an unreadable draft starts with an empty map
+        }
+        return [];
+    }
 
     // update the labels of each marker to show the order of the points after a marker is removed or added
     function updateLabels() {
@@ -45,28 +83,37 @@ function initializeRoutePoints(map) {
         });
     }
 
-    map.on('click', event => {
-        // this adds a draggable marker to the map where the user clicked + adds a popup (Tooltip) with a button to remove the marker
-        // latlng is the latitude and longitude where the user clicked on the map
-        // see https://leafletjs.com/reference-1.9.4.html for more information
-        const marker = L.marker(event.latlng, { draggable: true }).addTo(map);
+    // add a draggable marker for a new click or for a point restored from a draft
+    // latlng is the latitude and longitude where the marker is placed
+    // the tooltip shows the point's label and the popup has a button to remove the marker
+    // see https://leafletjs.com/reference-1.9.4.html for more information
+    function addMarker(latlng) {
+        const marker = L.marker(latlng, { draggable: true }).addTo(map);
         marker.bindTooltip('', { permanent: true, direction: 'top' });
+        // save the draft when the user moves a marker
+        marker.on('dragend', saveDraft);
 
         const removeButton = document.createElement('button');
         removeButton.type = 'button';
         removeButton.className = 'route-point-action';
         removeButton.textContent = 'Remove point';
         removeButton.addEventListener('click', () => {
-            // remove the marker from the array, the map and update the labels of the remaining markers
+            // remove the marker and update the order of the remaining points
             markers.splice(markers.indexOf(marker), 1);
             marker.remove();
             updateLabels();
+            saveDraft();
         });
         marker.bindPopup(removeButton);
 
         // append each point so the last point added becomes the end
         markers.push(marker);
+    }
+
+    map.on('click', event => {
+        addMarker(event.latlng);
         updateLabels();
+        saveDraft();
     });
 
     // clear all markers from the map and reset the markers array if the user clicks the clear button
@@ -74,7 +121,16 @@ function initializeRoutePoints(map) {
         markers.forEach(marker => marker.remove());
         markers.length = 0;
         updateLabels();
+        saveDraft();
     });
+
+    const draft = readDraft();
+    draft.forEach(addMarker);
+    updateLabels();
+
+    if (draft.length > 0) {
+        map.fitBounds(draft, { padding: [20, 20], maxZoom: 15 });
+    }
 }
 
 initializeGuideMap();

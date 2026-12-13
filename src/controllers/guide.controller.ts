@@ -68,7 +68,8 @@ export class GuideController extends BaseController {
     createGet(req: express.Request, res: express.Response) {
         res.render("createGuide", {
             errors: new Map(),
-            inputs: new Map()
+            inputs: new Map(),
+            routeDraftUserId: req.session.userId
         });
     }
 
@@ -119,7 +120,7 @@ export class GuideController extends BaseController {
         }
 
         if (errors.size > 0) {
-            res.status(400).render("createGuide", { errors, inputs });
+            res.status(400).render("createGuide", { errors, inputs, routeDraftUserId: req.session.userId });
             return;
         }
 
