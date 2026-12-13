@@ -1,29 +1,45 @@
-body {
-    font-family: Arial, sans-serif;
-    max-width: 800px;
-    margin: 0 auto;
-    padding: 1rem;
-    line-height: 1.5;
+/* extra styles for the guide pages and the api page */
+/* the colors come from style.css so every page uses the same ones */
+
+/* my cards have more text so i give the paragraphs and titles some space */
+.content-card p {
+    margin: 0 0 12px;
 }
 
-nav a {
-    margin-right: 1rem;
+.content-card h2 {
+    margin: 28px 0 12px;
+    color: var(--forest);
 }
 
-h1 {
-    color: #2f6b3a;
+.description {
+    white-space: pre-line;
 }
 
+/* text areas and selects look the same as the inputs from style.css */
+.form-field > textarea,
+.form-field > select {
+    width: 100%;
+    min-height: 48px;
+    padding: 11px 14px;
+    border: 1px solid var(--green);
+    border-radius: 10px;
+    background-color: var(--paper);
+    color: var(--ink);
+    font: inherit;
+}
+
+/* the guide list and the reviews are white cards inside the page card */
 ul {
     list-style: none;
     padding: 0;
 }
 
 li {
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    padding: 1rem;
-    margin-bottom: 1rem;
+    margin-bottom: 16px;
+    padding: 16px 20px;
+    border: 1px solid var(--green);
+    border-radius: 14px;
+    background-color: white;
 }
 
 li a {
@@ -31,45 +47,13 @@ li a {
     font-weight: bold;
 }
 
-input,
-textarea,
-select {
-    width: 100%;
-    padding: 0.4rem;
-    box-sizing: border-box;
-}
-
-form div {
-    color: #c0392b;
-}
-
-.description {
-    white-space: pre-line;
-}
-
-@media (max-width: 600px) {
-    table,
-    tr,
-    td {
-        display: block;
-    }
-
-    td {
-        padding: 0.2rem 0;
-    }
-}
-
 /* search form on the guide list page */
 #searchForm {
     display: flex;
     flex-wrap: wrap;
-    gap: 1rem;
     align-items: flex-end;
-    background-color: #f3f7f3;
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    padding: 1rem;
-    margin-bottom: 1.5rem;
+    gap: 16px;
+    margin-bottom: 24px;
 }
 
 .search-field {
@@ -78,124 +62,131 @@ form div {
     margin: 0;
 }
 
-.search-field label {
+/* labels above the fields like on the login page */
+.search-field label,
+.review-form label,
+.reviews label {
     display: block;
+    margin-bottom: 6px;
+    color: var(--forest);
+    font-size: 14px;
     font-weight: bold;
-    margin-bottom: 0.2rem;
 }
 
-#searchForm button {
-    padding: 0.5rem 1.2rem;
-    background-color: #2f6b3a;
-    color: white;
-    border: none;
-    border-radius: 4px;
+/* the inputs of my forms look like the inputs from style.css */
+#searchForm input,
+#searchForm select,
+.review-form select,
+.review-form textarea,
+.reviews select,
+.reviews textarea,
+.reply-form input {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 1px solid var(--green);
+    border-radius: 10px;
+    background-color: var(--paper);
+    color: var(--ink);
+    font: inherit;
+}
+
+/* my buttons look like the round buttons from style.css */
+#searchForm button,
+.review-form button,
+.reviews button,
+.edit-guide-button {
+    display: inline-block;
+    min-height: 44px;
+    margin-top: 8px;
+    padding: 10px 22px;
+    border: 0;
+    border-radius: 999px;
+    background-color: var(--forest);
+    color: var(--paper);
+    font: inherit;
+    font-weight: bold;
+    text-decoration: none;
     cursor: pointer;
 }
 
-#searchForm button:hover {
-    background-color: #24532d;
+#searchForm button:hover,
+.review-form button:hover,
+.reviews button:hover,
+.edit-guide-button:hover {
+    background-color: var(--green);
 }
 
-.search-error {
-    color: #c0392b;
+#searchForm button {
+    margin-top: 0;
 }
 
-li a,
-li a:visited {
-    color: #2f6b3a;
+.reviews .delete-button {
+    background-color: #8b2e24;
 }
 
-@media (max-width: 600px) {
-    #searchForm {
-        flex-direction: column;
-        align-items: stretch;
-    }
+.reviews .delete-button:hover {
+    background-color: #6e231c;
 }
 
-/* reviews on the guide detail page */
-.rating-summary {
+/* errors look like the field errors from style.css */
+.error,
+.search-error,
+.review-form div,
+.reviews form div {
+    margin-top: 6px;
+    color: var(--forest);
+    font-size: 13px;
     font-weight: bold;
-    color: #2f6b3a;
-}
-
-.error {
-    color: #c0392b;
 }
 
 .error:empty {
     display: none;
 }
 
+/* reviews on the guide detail page */
+.rating-summary {
+    color: var(--green);
+    font-weight: bold;
+}
+
 .review-form {
-    background-color: #f3f7f3;
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    padding: 1rem;
-    margin-bottom: 1.5rem;
+    margin-bottom: 24px;
+    padding: 20px;
+    border: 1px solid var(--green);
+    border-radius: 14px;
 }
 
 .review-form h3 {
     margin-top: 0;
 }
 
-.review-form label,
-.reviews label {
-    display: block;
-    font-weight: bold;
-    margin-top: 0.5rem;
-}
-
-.review-form button,
-.reviews button {
-    margin-top: 0.5rem;
-    padding: 0.5rem 1.2rem;
-    background-color: #2f6b3a;
-    color: white;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-}
-
-.review-form button:hover,
-.reviews button:hover {
-    background-color: #24532d;
-}
-
-.reviews .delete-button {
-    background-color: #c0392b;
-}
-
-.reviews .delete-button:hover {
-    background-color: #962d22;
-}
-
 .reviews details {
-    margin: 0.5rem 0;
+    margin: 8px 0;
 }
 
 .reviews summary {
-    cursor: pointer;
-    color: #2f6b3a;
+    color: var(--forest);
     font-weight: bold;
+    cursor: pointer;
 }
 
 .reply {
-    margin: 0.5rem 0 0 1rem;
-    padding-left: 0.8rem;
-    border-left: 3px solid #2f6b3a;
+    margin-left: 16px;
+    padding-left: 12px;
+    border-left: 3px solid var(--green);
 }
 
 .reply-form {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-top: 0.8rem;
+    gap: 8px;
+    margin-top: 12px;
 }
 
 .reply-form input {
-    width: auto;
     flex: 1;
+    width: auto;
     min-width: 150px;
 }
 
@@ -207,50 +198,43 @@ li a:visited {
     width: 100%;
 }
 
+/* api documentation page */
+.api-table {
+    width: 100%;
+    margin-bottom: 16px;
+    border-collapse: collapse;
+}
+
+.api-table th,
+.api-table td {
+    padding: 8px;
+    border: 1px solid var(--green);
+    text-align: left;
+}
+
+.api-table th {
+    background-color: white;
+}
+
+pre {
+    overflow-x: auto;
+    padding: 16px;
+    border-radius: 10px;
+    background-color: white;
+}
+
+/* on phones i put the search fields and the reply form under each other */
 @media (max-width: 600px) {
+    #searchForm {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
     .reply-form {
         flex-direction: column;
     }
 
     .reply {
-        margin-left: 0.5rem;
+        margin-left: 8px;
     }
-}
-
-.edit-guide-button {
-    display: inline-block;
-    padding: 0.5rem 1.2rem;
-    background-color: #2f6b3a;
-    color: white;
-    border-radius: 4px;
-    text-decoration: none;
-}
-
-.edit-guide-button:hover {
-    background-color: #24532d;
-}
-
-/* api documentation page */
-.api-table {
-    border-collapse: collapse;
-    width: 100%;
-    margin-bottom: 1rem;
-}
-
-.api-table th,
-.api-table td {
-    border: 1px solid #ccc;
-    padding: 0.4rem;
-    text-align: left;
-}
-
-.api-table th {
-    background-color: #f3f7f3;
-}
-
-pre {
-    background-color: #f4f4f4;
-    padding: 1rem;
-    border-radius: 8px;
-    overflow-x: auto;
 }
