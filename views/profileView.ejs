@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My account - GoHike</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/account.css">
+    <script type="module" src="/js/account.js"></script>
+</head>
+<body>
+    <%- include('reuse/navigation') %>
+    <main class="page-main">
+        <div class="content-card account-layout">
+            <section class="account-details">
+                <h1>My account</h1>
+
+                <dl>
+                    <div class="account-username">
+                        <dt></dt> <%# username %>
+                        <dd><%= username %></dd>
+                    </div>
+                </dl>
+
+                <dl id="pic-button-gap">
+                    <div>
+                        <dt></dt> <%# custom/default profile picture %>
+                        <dd><img class="profile-picture" 
+                        src="<%= profile.profilePictureUrl || '/css/defaultpp.webp' %>" 
+                        alt=""></dd>
+                    </div>
+                </dl>    
+                <dl>
+                    <div>                    
+                        <button 
+                            class="button" type="button" id="follow-button" 
+                            data-url="/user/profile/<%= profile.id %>/follow"
+                            value="<%= isFollower ? 'unfollow' : 'follow' %>"
+                        >
+                        <%= isFollower ? 'Unfollow' : 'Follow' %>
+                        </button>
+                        <span id="follow-error" role="status"></span>
+                    </div>
+                </dl>
+                <%- include('reuse/accountSocials', {
+                    profileId: profile.id, followers, following, followingEmptyMessage: 'This user is not following anyone yet.'
+                }) %>
+            </section>
+            
+            <%- include('reuse/accountActivity', {
+                trailsLabel: username + "'s trails"
+            }) %>
+
+
+        </div>
+    </main>
+</body>
+</html>

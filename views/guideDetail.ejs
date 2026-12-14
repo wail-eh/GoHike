@@ -9,6 +9,16 @@
 </head>
 <body>
 	<%- include('reuse/navigation') %>
+	<h1><%= guide.title %></h1>
+	<p>By <a href="/user/profile/<%= guide.authorId %>"><%= guide.authorUsername %></a>
+		on <%= guide.createdAt.toLocaleDateString() %></p>
+	<p>
+		Location: <%= guide.location %><br>
+		Difficulty: <%= guide.difficulty %><br>
+		Estimated duration: <%= guide.durationMinutes %> minutes
+	</p>
+	<h2>Description</h2>
+	<p class="description"><%= guide.description %></p>
 	<main class="page-main">
 		<section class="content-card">
 			<article itemscope itemtype="https://schema.org/CreativeWork">

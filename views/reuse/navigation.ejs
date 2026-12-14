@@ -4,6 +4,7 @@
         <a class="navigation-link" href="/guides">Guides</a>
         <div class="navigation-actions">
             <% if (loggedIn) { %>
+                <a class="navigation-link" href="/user/account">My Profile</a>
                 <a class="navigation-link" href="/guides/create">New guide</a>
                 <form action="/user/logout" method="POST">
                     <button class="button button-small" type="submit">Log out</button>
