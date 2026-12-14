@@ -12,6 +12,10 @@ export class UserController extends BaseController {
     }
 
     initializeRoutes() {
+        // moved this from app.ts so it only reads forms under /user because it essentially acted as a bottleneck:
+        // the app-wide parser could reject a large GPX route before the request reached the guide controller's parser, which has a higher limit
+        this.router.use(express.urlencoded({ extended: true }));
+
         this.router.get("/registration", requireGuest, this.registrationGet.bind(this));
         // Forward failed database lookups to Express's error handler.
         this.router.post("/registration", requireGuest, (req, res, next) => {

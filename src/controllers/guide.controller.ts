@@ -4,6 +4,7 @@ import { BaseController } from './base.controller';
 import { requireLogin } from '../middleware/requireLogin';
 import { InvalidGpxError, parseGpx } from '../routes/gpx';
 import { getHikingRoute, OpenRouteServiceError } from '../routes/openrouteservice';
+import { parseGuideRoute } from '../routes/guide-route';
 
 declare module 'express-session' {
     interface SessionData {
@@ -22,9 +23,13 @@ export class GuideController extends BaseController {
             this.list(req, res).catch(next);
         });
         this.router.get("/create", requireLogin, this.createGet.bind(this));
-        this.router.post("/create", requireLogin, (req, res, next) => {
-            this.createPost(req, res).catch(next);
-        });
+        // the route can contain a whole GPX track, so the create form needs more room than the user forms
+        this.router.post("/create", requireLogin,
+            express.urlencoded({ extended: false, limit: "15mb" }),
+            (req, res, next) => {
+                this.createPost(req, res).catch(next);
+            }
+        );
         this.router.post("/routes/gpx", requireLogin,
             express.raw({ type: "application/gpx+xml", limit: "10mb" }),
             this.parseGpxPost.bind(this)
@@ -168,7 +173,17 @@ export class GuideController extends BaseController {
             inputs.set("durationMinutes", durationMinutes);
         }
 
-        if (errors.size > 0) {
+        // check the preview again because the route comes from a form field the browser can change
+        const route = parseGuideRoute(req.body.route);
+        if (!route) {
+            errors.set("routeError", "Add a valid route by choosing map points or uploading a GPX file.");
+        }
+
+        if (errors.size > 0 || !route) {
+            // keep a valid preview if the user still needs to fix another field
+            if (route) {
+                inputs.set("route", JSON.stringify(route));
+            }
             res.status(400).render("createGuide", { errors, inputs, draftUserId: req.session.userId });
             return;
         }
@@ -180,7 +195,8 @@ export class GuideController extends BaseController {
             description: inputs.get("description")!,
             location: inputs.get("location")!,
             difficulty: inputs.get("difficulty")!,
-            durationMinutes: duration
+            durationMinutes: duration,
+            route
         });
 
         req.session.createdGuideId = id;

@@ -1,5 +1,6 @@
 import type { FeatureCollection, LineString } from 'geojson';
-import type { GuideRoute, RoutePosition } from '../models/route.model';
+import type { GuideRoute } from '../models/route.model';
+import { isRouteLine, isRoutePosition } from './guide-route';
 
 // OpenRouteService provides a foot hiking route :) 
 const DIRECTIONS_URL = 'https://api.heigit.org/openrouteservice/v2/directions/foot-hiking/geojson';
@@ -97,21 +98,4 @@ export async function getHikingRoute(coordinates: unknown): Promise<GuideRoute> 
         geometry: { type: 'LineString', coordinates: positions },
         properties: { source: 'openrouteservice', distanceMeters },
     };
-}
-
-/** Check that a route line has at least two valid positions. */
-function isRouteLine(value: unknown): value is RoutePosition[] {
-    return Array.isArray(value) && value.length >= 2 && value.every(isRoutePosition);
-}
-
-/** Check the longitude, latitude, and optional elevation of a route position. */
-function isRoutePosition(value: unknown): value is RoutePosition {
-    if (!Array.isArray(value) || (value.length !== 2 && value.length !== 3)) {
-        return false;
-    }
-
-    const [longitude, latitude, elevation] = value;
-    return Number.isFinite(longitude) && Math.abs(longitude) <= 180
-        && Number.isFinite(latitude) && Math.abs(latitude) <= 90
-        && (value.length === 2 || Number.isFinite(elevation));
 }

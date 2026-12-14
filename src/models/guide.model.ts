@@ -8,15 +8,13 @@ export interface NewGuide {
     location: string;
     difficulty: string;
     durationMinutes: number;
-    // the creation form can omit this until it sends a validated route
-    route?: GuideRoute | null;
+    route: GuideRoute;
 }
 
 export interface Guide extends NewGuide {
     id: string;
     createdAt: Date;
     authorUsername: string;
-    route: GuideRoute | null;
 }
 
 export class GuideModel {

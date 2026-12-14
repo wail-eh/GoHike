@@ -19,6 +19,6 @@ CREATE TABLE IF NOT EXISTS guides (
     difficulty TEXT NOT NULL,
     "durationMinutes" INTEGER NOT NULL,
     "createdAt" TIMESTAMP DEFAULT NOW(),
-    route JSONB
+    route JSONB NOT NULL
 );
 

@@ -21,22 +21,33 @@ function initializeGuideMap() {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(map);
 
-    initializeRoutePoints(map, mapElement.closest('form')?.dataset.draftUserId);
+    initializeRoutePoints(map, mapElement.closest('form'));
 }
 
 /** Let users add, move, remove and clear points on the route map. */
-function initializeRoutePoints(map, userId) {
+function initializeRoutePoints(map, form) {
     const clearButton = document.getElementById('clear-route-points');
     const routeStatus = document.getElementById('mapRouteStatus');
+    const routeError = document.getElementById('routeError');
+    const routeInput = form.elements.namedItem('route');
     const markers = [];
+    const userId = form.dataset.draftUserId;
     const draftKey = userId ? `gohike:route-draft:${userId}` : null;
 
     // make clicks be able to go through the route line so users can still add points on it
     const routeLayer = L.geoJSON(null, { interactive: false }).addTo(map);
-    const clearGpxSelection = initializeGpxPicker(showGpxRoute);
+    const clearGpxSelection = initializeGpxPicker(showRouteAndFit);
 
     let routeTimer;
     let pendingRouteRequest;
+
+    // a route has to finish loading and be visible on the map before it can be submitted
+    form.addEventListener('submit', event => {
+        if (!routeInput.value) {
+            event.preventDefault();
+            routeError.textContent = 'Add a route and wait for the preview before creating the guide.';
+        }
+    });
 
     // save only the coordinates because the markers get rebuilt when we restore the draft
     function saveDraft() {
@@ -102,6 +113,7 @@ function initializeRoutePoints(map, userId) {
     function updateRoutePreview() {
         cancelRouteCalculation();
         routeLayer.clearLayers();
+        routeInput.value = '';
         routeStatus.textContent = '';
 
         if (markers.length < 2) {
@@ -112,8 +124,8 @@ function initializeRoutePoints(map, userId) {
         routeTimer = setTimeout(calculateRoute, 250);
     }
 
-    /** Show the imported GPX route on the same layer as calculated routes. */
-    function showGpxRoute(route) {
+    /** Show an uploaded or restored route and fit the map to it. */
+    function showRouteAndFit(route) {
         if (!route) {
             updateRoutePreview();
             return;
@@ -121,11 +133,16 @@ function initializeRoutePoints(map, userId) {
 
         cancelRouteCalculation();
         routeStatus.textContent = '';
-        routeLayer.clearLayers();
-
-        // Leaflet keeps the separate GPX track segments when it draws the GeoJSON
-        routeLayer.addData(route);
+        drawRoute(route);
         map.fitBounds(routeLayer.getBounds(), { padding: [20, 20], maxZoom: 15 });
+    }
+
+    // Leaflet keeps separate GPX segments and the hidden field submits the same route we draw
+    function drawRoute(route) {
+        routeLayer.clearLayers();
+        routeLayer.addData(route);
+        routeInput.value = JSON.stringify(route);
+        routeError.textContent = '';
     }
 
     /** Request the path through the current markers and draw it on the map. */
@@ -158,7 +175,7 @@ function initializeRoutePoints(map, userId) {
                 return;
             }
 
-            routeLayer.addData(result.route);
+            drawRoute(result.route);
             routeStatus.textContent = '';
         } catch {
             if (!signal.aborted) {
@@ -218,6 +235,12 @@ function initializeRoutePoints(map, userId) {
     const draft = readDraft();
     draft.forEach(addMarker);
     updateLabels();
+
+    // the server sends the preview back if some other form field needs fixing
+    if (routeInput.value) {
+        showRouteAndFit(JSON.parse(routeInput.value));
+        return;
+    }
 
     if (draft.length > 0) {
         map.fitBounds(draft, { padding: [20, 20], maxZoom: 15 });

@@ -62,8 +62,6 @@ export class App {
                 secure: process.env.NODE_ENV === 'production'
             }
         }));
-        this.app.use(express.urlencoded({ extended: true }));
-        
         // make the files in static folder accessible
         this.app.use(express.static(path.join(__dirname, "../static")));
 
