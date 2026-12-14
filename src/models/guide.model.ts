@@ -19,6 +19,15 @@ export interface Guide extends NewGuide {
     reviewCount?: number;
 }
 
+// the data i can change when i edit a guide
+export interface GuideChanges {
+    title: string;
+    description: string;
+    location: string;
+    difficulty: string;
+    durationMinutes: number;
+}
+
 export class GuideModel {
     // adds a new guide to the database and gives back its id
     async create(input: NewGuide) {
@@ -51,6 +60,17 @@ export class GuideModel {
             [id]
         );
         return result.rows[0] || null;
+    }
+
+    // changes the title description location difficulty and duration of a guide
+    // the author and the date stay the same
+    async update(id: string, changes: GuideChanges) {
+        await pool.query(
+            `UPDATE guides
+             SET title = $1, description = $2, location = $3, difficulty = $4, "durationMinutes" = $5
+             WHERE id = $6`,
+            [changes.title, changes.description, changes.location, changes.difficulty, changes.durationMinutes, id]
+        );
     }
 
     // finds the guides that match the text and the filters

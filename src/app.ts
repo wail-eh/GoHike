@@ -3,6 +3,7 @@ import * as session from 'express-session';
 import { BaseController } from "./controllers/base.controller";
 import { UserController } from "./controllers/user.controller";
 import { GuideController } from "./controllers/guide.controller";
+import { ApiController } from "./controllers/api.controller";
 import * as path from 'path';
 
 export class App {
@@ -23,6 +24,7 @@ export class App {
         // Add new controllers here
         this.addController(new UserController());
         this.addController(new GuideController());
+        this.addController(new ApiController());
 
         // We link the router of each controller to our server
         this.controllers.forEach(controller => {

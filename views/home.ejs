@@ -5,13 +5,34 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>GoHike</title>
     <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/home.css">
 </head>
 <body>
     <%- include('reuse/navigation') %>
     <main class="page-main">
-        <section class="content-card">
-            <h1>GoHike</h1>
-            <p>Welcome to GoHike.</p>
+        <section class="hero">
+            <div class="hero-box">
+                <h1>GoHike</h1>
+                <p>Find hiking guides written by other hikers, or share your own favourite trail.</p>
+                <div class="hero-buttons">
+                    <a class="button" href="/guides">Browse guides</a>
+                    <% if (loggedIn) { %>
+                        <a class="button" href="/guides/create">Create a guide</a>
+                    <% } else { %>
+                        <a class="button" href="/user/registration">Join GoHike</a>
+                    <% } %>
+                </div>
+            </div>
+        </section>
+
+        <section class="content-card home-info">
+            <h2>How it works</h2>
+            <ul class="home-steps">
+                <li><strong>Search</strong> guides by name, place, difficulty or duration.</li>
+                <li><strong>Read</strong> the reviews of other hikers before you go.</li>
+                <li><strong>Share</strong> your own hikes and help others find good trails.</li>
+            </ul>
+            <p class="photo-credit">Photo by <a href="https://www.pexels.com/fr-fr/photo/vanoise-france-32447773/">Adrien Stachowiak</a> on Pexels</p>
         </section>
     </main>
 </body>

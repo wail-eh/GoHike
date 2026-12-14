@@ -18,11 +18,15 @@ export class GuideController extends BaseController {
         this.router.post("/create", requireLogin, (req, res, next) => {
             this.createPost(req, res).catch(next);
         });
-        this.router.get("/search", (req, res, next) => {
-            this.searchJson(req, res).catch(next);
-        });
+       
         this.router.get("/:id", (req, res, next) => {
             this.detail(req, res).catch(next);
+        });
+        this.router.get("/:id/edit", requireLogin, (req, res, next) => {
+            this.editGet(req, res).catch(next);
+        });
+        this.router.post("/:id/edit", requireLogin, (req, res, next) => {
+            this.editPost(req, res).catch(next);
         });
 
         this.router.post("/:id/reviews", requireLogin, (req, res, next) => {
@@ -54,94 +58,31 @@ export class GuideController extends BaseController {
         }
         await this._showGuidePage(req, res, guide, new Map(), new Map());
     }
-    // checks the search filters and sends the matching guides as json for the ajax search
-    async searchJson(req: express.Request, res: express.Response) {
-        const errors: string[] = [];
-
-        const text = String(req.query.text || "").trim();
-        if (text.length > 100) {
-            errors.push("The search text can be at most 100 characters.");
-        }
-
-        const difficulty = String(req.query.difficulty || "");
-        if (difficulty !== "" && !["easy", "moderate", "hard"].includes(difficulty)) {
-            errors.push("The difficulty must be easy, moderate or hard.");
-        }
-
-        let maxDuration: number | null = null;
-        if (req.query.maxDuration) {
-            maxDuration = Number(req.query.maxDuration);
-            if (!Number.isInteger(maxDuration) || maxDuration <= 0) {
-                errors.push("The maximum duration must be a whole number of minutes, greater than 0.");
-            }
-        }
-
-        if (errors.length > 0) {
-            res.status(400).json({ errors });
-            return;
-        }
-
-        const guideModel = new GuideModel();
-        const guides = await guideModel.search(text, difficulty, maxDuration);
-        res.json(guides);
-    }
+    
     // shows the empty form to make a new guide
     createGet(req: express.Request, res: express.Response) {
         res.render("createGuide", {
+            pageTitle: "Create a new guide",
+            formAction: "/guides/create",
+            buttonText: "Create guide",
             errors: new Map(),
             inputs: new Map()
         });
     }
+
     // checks the form and saves the guide
-    // if something is wrong it shows the form again with the errors
+    // if something is wrong i show the form again with the errors
     async createPost(req: express.Request, res: express.Response) {
-        const errors = new Map<string, string>();
-        const inputs = new Map<string, string>();
-
-        const title: string = req.body.title;
-        if (!this._isGiven(title)) {
-            errors.set("titleError", "Please enter a title.");
-        } else if (title.trim().length > 100) {
-            errors.set("titleError", "The title can be at most 100 characters.");
-        } else {
-            inputs.set("title", title.trim());
-        }
-
-        const description: string = req.body.description;
-        if (!this._isGiven(description)) {
-            errors.set("descriptionError", "Please enter a description.");
-        } else {
-            inputs.set("description", description.trim());
-        }
-
-        const location: string = req.body.location;
-        if (!this._isGiven(location)) {
-            errors.set("locationError", "Please enter a location.");
-        } else if (location.trim().length > 100) {
-            errors.set("locationError", "The location can be at most 100 characters.");
-        } else {
-            inputs.set("location", location.trim());
-        }
-
-        const difficulty: string = req.body.difficulty;
-        if (!["easy", "moderate", "hard"].includes(difficulty)) {
-            errors.set("difficultyError", "Please choose a difficulty.");
-        } else {
-            inputs.set("difficulty", difficulty);
-        }
-
-        const durationMinutes: string = req.body.durationMinutes;
-        const duration = Number(durationMinutes);
-        if (!this._isGiven(durationMinutes)) {
-            errors.set("durationMinutesError", "Please enter the estimated duration.");
-        } else if (!Number.isInteger(duration) || duration <= 0) {
-            errors.set("durationMinutesError", "The duration must be a whole number of minutes, greater than 0.");
-        } else {
-            inputs.set("durationMinutes", durationMinutes);
-        }
+        const { errors, inputs } = this._checkGuide(req);
 
         if (errors.size > 0) {
-            res.status(400).render("createGuide", { errors, inputs });
+            res.status(400).render("createGuide", {
+                pageTitle: "Create a new guide",
+                formAction: "/guides/create",
+                buttonText: "Create guide",
+                errors,
+                inputs
+            });
             return;
         }
 
@@ -152,10 +93,77 @@ export class GuideController extends BaseController {
             description: inputs.get("description")!,
             location: inputs.get("location")!,
             difficulty: inputs.get("difficulty")!,
-            durationMinutes: duration
+            durationMinutes: Number(inputs.get("durationMinutes"))
         });
 
         res.redirect(`/guides/${id}`);
+    }
+    
+
+    // shows the form to edit a guide filled in with its current values
+    // only the author of the guide can edit it
+    async editGet(req: express.Request, res: express.Response) {
+        const guide = await new GuideModel().findById(req.params.id);
+        if (!guide) {
+            res.status(404).render("guideNotFound");
+            return;
+        }
+        if (guide.authorId !== req.session.userId) {
+            res.status(403).send("You can only edit your own guides.");
+            return;
+        }
+
+        const inputs = new Map<string, string>();
+        inputs.set("title", guide.title);
+        inputs.set("description", guide.description);
+        inputs.set("location", guide.location);
+        inputs.set("difficulty", guide.difficulty);
+        inputs.set("durationMinutes", String(guide.durationMinutes));
+
+        res.render("createGuide", {
+            pageTitle: "Edit guide",
+            formAction: `/guides/${guide.id}/edit`,
+            buttonText: "Save changes",
+            errors: new Map(),
+            inputs
+        });
+    }
+
+    // checks the form and saves the changes of a guide
+    // only the author of the guide can edit it
+    async editPost(req: express.Request, res: express.Response) {
+        const guideModel = new GuideModel();
+        const guide = await guideModel.findById(req.params.id);
+        if (!guide) {
+            res.status(404).render("guideNotFound");
+            return;
+        }
+        if (guide.authorId !== req.session.userId) {
+            res.status(403).send("You can only edit your own guides.");
+            return;
+        }
+
+        const { errors, inputs } = this._checkGuide(req);
+
+        if (errors.size > 0) {
+            res.status(400).render("createGuide", {
+                pageTitle: "Edit guide",
+                formAction: `/guides/${guide.id}/edit`,
+                buttonText: "Save changes",
+                errors,
+                inputs
+            });
+            return;
+        }
+
+        await guideModel.update(guide.id, {
+            title: inputs.get("title")!,
+            description: inputs.get("description")!,
+            location: inputs.get("location")!,
+            difficulty: inputs.get("difficulty")!,
+            durationMinutes: Number(inputs.get("durationMinutes"))
+        });
+        res.redirect(`/guides/${guide.id}`);
     }
 
     // saves a new review after checking the form
@@ -281,6 +289,57 @@ export class GuideController extends BaseController {
             errors.set("contentError", "Your comment can be at most 1000 characters.");
         } else {
             inputs.set("content", content.trim());
+        }
+
+        return { errors, inputs };
+    }
+
+    // checks all the fields of the guide form
+    // gives back the errors and the values that were correct
+    private _checkGuide(req: express.Request) {
+        const errors = new Map<string, string>();
+        const inputs = new Map<string, string>();
+
+        const title: string = req.body.title;
+        if (!this._isGiven(title)) {
+            errors.set("titleError", "Please enter a title.");
+        } else if (title.trim().length > 100) {
+            errors.set("titleError", "The title can be at most 100 characters.");
+        } else {
+            inputs.set("title", title.trim());
+        }
+
+        const description: string = req.body.description;
+        if (!this._isGiven(description)) {
+            errors.set("descriptionError", "Please enter a description.");
+        } else {
+            inputs.set("description", description.trim());
+        }
+
+        const location: string = req.body.location;
+        if (!this._isGiven(location)) {
+            errors.set("locationError", "Please enter a location.");
+        } else if (location.trim().length > 100) {
+            errors.set("locationError", "The location can be at most 100 characters.");
+        } else {
+            inputs.set("location", location.trim());
+        }
+
+        const difficulty: string = req.body.difficulty;
+        if (!["easy", "moderate", "hard"].includes(difficulty)) {
+            errors.set("difficultyError", "Please choose a difficulty.");
+        } else {
+            inputs.set("difficulty", difficulty);
+        }
+
+        const durationMinutes: string = req.body.durationMinutes;
+        const duration = Number(durationMinutes);
+        if (!this._isGiven(durationMinutes)) {
+            errors.set("durationMinutesError", "Please enter the estimated duration.");
+        } else if (!Number.isInteger(duration) || duration <= 0) {
+            errors.set("durationMinutesError", "The duration must be a whole number of minutes, greater than 0.");
+        } else {
+            inputs.set("durationMinutes", String(duration));
         }
 
         return { errors, inputs };
