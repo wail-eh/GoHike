@@ -59,6 +59,14 @@ export class UserController extends BaseController {
         this.router.post('/profile/:id/follow', requireLogin, (req, res, next) =>{
             this.profileFollowPost(req, res).catch(next);
         });
+
+        this.router.get('/profile/:id/followers', requireLogin, (req, res, next) => {
+            this.profileConnectionsGet(req, res, 'followers').catch(next);
+        });
+
+        this.router.get('/profile/:id/following', requireLogin, (req, res, next) => {
+            this.profileConnectionsGet(req, res, 'following').catch(next);
+        });
     }
 
     /** Display an empty registration form. */
@@ -272,10 +280,11 @@ export class UserController extends BaseController {
             return;
         }
         const followModel = new FollowModel();
-        const followers = await followModel.countFollowers(user.id);
-        const following = await followModel.countFollowing(user.id);
+        const followers = await followModel.listFollowers(user.id);
+        const following = await followModel.listFollowing(user.id);
 
         res.render('account', {
+            id: user.id,
             username: user.username, 
             firstName: user.firstName, 
             lastName: user.lastName,
@@ -427,8 +436,8 @@ export class UserController extends BaseController {
 
         const { id, username, profilePictureUrl } = user;
         const followModel = new FollowModel();
-        const followers = await followModel.countFollowers(id);
-        const following = await followModel.countFollowing(id);
+        const followers = await followModel.listFollowers(id);
+        const following = await followModel.listFollowing(id);
         const isFollower = await followModel.isFollower(viewerId, id);
 
         res.render('profileView', {
@@ -467,18 +476,29 @@ export class UserController extends BaseController {
 
         await followModel.setFollowing(followerId, targetUser.id, setFollow);
 
-        const followers = await followModel.countFollowers(targetUser.id)
+        const followers = await followModel.listFollowers(targetUser.id)
         res.json({ isFollower: setFollow, followers });
     }
 
-    /**
-	 * Check if a string is actually provided
-	 * 
-	 * @param {string} param Provided string
-	 * @returns {boolean} Valid or not
-	 */
-	private _isGiven(param: string): boolean {
-		return typeof param === "string" && param.trim().length > 0;
+    private async profileConnectionsGet( req: express.Request, res: express.Response, kind: 'followers' | 'following') {
+        const followerId = req.params.id;
+        const followModel = new FollowModel();
+
+        const users = kind === 'followers'
+            ? await followModel.listFollowers(followerId)
+            : await followModel.listFollowing(followerId);
+
+        res.json(users);
+    }    
+
+        /**
+         * Check if a string is actually provided
+         * 
+         * @param {string} param Provided string
+         * @returns {boolean} Valid or not
+         */
+        private _isGiven(param: string): boolean {
+            return typeof param === "string" && param.trim().length > 0;
 	}
 
     /**

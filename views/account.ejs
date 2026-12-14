@@ -41,14 +41,11 @@
                         src="<%= profilePictureUrl || '/css/defaultpp.webp' %>" 
                         alt=""></dd>
                     </div>
-                    <div class="social">
-                        <dt>Followers</dt>
-                        <dd><%= followers %></dd>
-                    </div>
-                    <div class="social">
-                        <dt>Following</dt>
-                        <dd><%= following %></dd>
-                    </div>
+
+                    <%- include('reuse/accountSocials', {
+                        profileId: id, followers, following, followingEmptyMessage: 'You are not following anyone yet.'
+                    }) %>
+
                 </dl>
             </section>
             

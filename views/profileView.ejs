@@ -42,16 +42,9 @@
                         <span id="follow-error" role="status"></span>
                     </div>
                 </dl>
-                <dl>
-                    <div class="social">
-                        <dt>Followers</dt>
-                        <dd id='follower-count'><%= followers %></dd>
-                    </div>
-                    <div class="social">
-                        <dt>Following</dt>
-                        <dd><%= following %></dd>
-                    </div>
-                </dl>
+                <%- include('reuse/accountSocials', {
+                    profileId: profile.id, followers, following, followingEmptyMessage: 'This user is not following anyone yet.'
+                }) %>
             </section>
             
             <%# pannels to split, your trails, planned trails, list of trails and your personal stats %>

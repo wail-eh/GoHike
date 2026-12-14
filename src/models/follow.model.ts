@@ -1,28 +1,33 @@
 import pool from '../database';
 
 export class FollowModel {
-    /** counts a user's number of followers */
-     async countFollowers(userId: string): Promise<number> {
+
+    /** list of users that follows target user */
+    async listFollowers(userId: string) {
         const result = await pool.query(
-            `SELECT COUNT(*) AS count 
+            `SELECT users.id, users.username
             FROM followers
-            WHERE "followingId" = $1`, 
+            JOIN users ON users.id = followers."followerId"
+            WHERE followers."followingId" = $1
+            ORDER BY users.username`,
             [userId]
         );
 
-        return Number(result.rows[0].count);
+        return result.rows;
     }
 
-    /** counts the number of users the given user follows */
-    async countFollowing(userId: string): Promise<number> {
+    /** list of users that target user follows */
+    async listFollowing(userId: string) {
         const result = await pool.query(
-            `SELECT COUNT(*) AS count 
+            `SELECT users.id, users.username
             FROM followers
-            WHERE "followerId" = $1`, 
+            JOIN users ON users.id = followers."followingId"
+            WHERE followers."followerId" = $1
+            ORDER BY users.username`,
             [userId]
         );
 
-        return Number(result.rows[0].count);
+        return result.rows;
     }
 
     /** predicate that checks if follower user, follows, following user */
