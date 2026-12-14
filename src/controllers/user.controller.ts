@@ -12,7 +12,7 @@ const sharp = require('sharp');
 /*Parse for to get picture and check for size and format*/ 
 const parseAccountEditForm = multer({
     storage: multer.memoryStorage(),
-    limits: {fileSize: 5 * (2**20), files: 1, fields: 6}
+    limits: {fileSize: 5 * (2**20), files: 1, fields: 9}
 }).single('profilePicture');
 
 function isUniqueViolationError(error: unknown, constraint: string): boolean {
@@ -306,9 +306,11 @@ export class UserController extends BaseController {
             profilePictureUrl: user.profilePictureUrl,
             email: user.email,
             emailError: emailError,
-            ProfileError: ProfileError
+            ProfileError: ProfileError,
+            passwordError: res.locals.passwordError ?? ''
         });
     }
+
     /** calls the helper function to get the account user to be edited*/
     async editAccountGet(req: express.Request, res: express.Response) {
         const user = await this.getAccountUser(req, res);
@@ -340,15 +342,52 @@ export class UserController extends BaseController {
             typeof value === 'string' ? value.trim() : '';
 
         const body = req.body ?? {};
-        const email = readText(body.email);
+        
+        let profilePictureUrl: string | null = null;
         const firstName = readText(body.firstName);
         const lastName = readText(body.lastName);
         const gender = readText(body.gender);
         const birthday = readText(body.birthday);
-        let profilePictureUrl: string | null = null;
+        
+        const email = readText(body.email);
+        const {currentPassword, newPassword, confirmPassword} = body;
+        let passwordChange: {oldHash: string, newHash: string } | undefined;
+
+        /** password update check */
+
+        if (currentPassword || newPassword || confirmPassword) {
+            if (!currentPassword || !newPassword || !confirmPassword||
+                typeof currentPassword !== 'string' ||
+                typeof newPassword !== 'string' ||
+                typeof confirmPassword !== 'string' ||
+                newPassword.length < 8 ||
+                confirmPassword.length < 8 
+            ) {
+                res.locals.passwordError = 'Enter your current password and new password with 8 or more characters.'
+                this.renderEditAccount(res.status(400), user);
+                return;
+            }
+
+            if (!user.passwordHash || !(await argon2.verify(user.passwordHash, currentPassword))) {
+                res.locals.passwordError = "The password you filled in current password does not match your actual password";
+                this.renderEditAccount(res.status(403), user);
+                return;
+            }
+            if (newPassword !== confirmPassword) {
+                res.locals.passwordError = "new password missmatch with confirmation password"
+                this.renderEditAccount(res.status(403), user);
+                return;
+            }
+            /** if no errors, password gets changed */
+            passwordChange = {
+                oldHash: user.passwordHash,
+                newHash: await argon2.hash(newPassword)
+            }
+        }
+
 
         //no chanegs made, no db query
-        if (!email && !firstName && !lastName && !gender && !birthday && !req.file) {
+        if (!email && !firstName && !lastName && !gender && !birthday && !req.file && !passwordChange) {
             res.status(400).send('No changes made.');
             return;
         }
@@ -389,14 +428,15 @@ export class UserController extends BaseController {
 
         //try to update the user profile
         try {
-            const updated = await new UserModel().updateProfile(user.id, {
+            const updated = await new UserModel().updateUser(user.id, {
                 email: email || null,
                 firstName: firstName || null,
                 lastName: lastName || null,
                 gender: gender || null,
                 birthday: birthday || null,
-                profilePictureUrl: profilePictureUrl
-            });
+                profilePictureUrl: profilePictureUrl},
+                passwordChange
+            );
 
             //user has been deleted from the database, they get logged out and redirected
             if (!updated) {
