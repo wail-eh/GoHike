@@ -1,5 +1,6 @@
 const weatherBox = document.getElementById("weather");
 const guideLocation = weatherBox.dataset.location;
+let guidePlace = null;
 
 // turns the location text of the guide into coordinates with the open-meteo geocoding api
 // it returns null when the place is not found
@@ -83,6 +84,7 @@ async function loadWeather() {
             weatherBox.textContent = "No weather found for this location.";
             return;
         }
+        guidePlace = place;
         const weather = await getWeather(place.latitude, place.longitude);
         showWeather(place, weather);
     } catch (error) {

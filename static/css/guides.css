@@ -205,6 +205,16 @@ li a {
     width: 100%;
 }
 
+#distanceText {
+    margin-top: 12px;
+    color: var(--green);
+    font-weight: bold;
+}
+
+#distanceText:empty {
+    display: none;
+}
+
 /* the weather days are next to each other and go under each other when there is no space */
 .weather-days {
     display: flex;

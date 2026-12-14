@@ -26,6 +26,8 @@
 					Estimated duration: <%= guide.durationMinutes %> minutes
 					<meta itemprop="timeRequired" content="PT<%= guide.durationMinutes %>M">
 				</p>
+				<button class="button" type="button" id="distanceButton">How far is this hike from me?</button>
+				<p id="distanceText"></p>
 				<h2>Description</h2>
 				<p class="description" itemprop="description"><%= guide.description %></p>
 				
@@ -121,5 +123,6 @@
 		</section>
 	</main>
 	<script src="/js/guide-weather.js"></script>
+	<script src="/js/guide-distance.js"></script>
 </body>
 </html>
