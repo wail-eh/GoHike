@@ -6,6 +6,7 @@
     <title>My account - GoHike</title>
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/account.css">
+    <link rel="stylesheet" href="/css/guide-card.css">
     <script type="module" src="/js/account.js"></script>
 </head>
 <body>
@@ -50,7 +51,8 @@
             </section>
             
             <%- include('reuse/accountActivity', {
-                 trailsLabel: "Your trails" 
+                 trailsLabel: "Your trails" ,
+                 guides
             }) %>
 
             <div class="card-footer">

@@ -54,13 +54,17 @@ export class UserModel {
         return result.rows[0];
     }
     // Update the profile information of an account. Throws EmailAlreadyInUseError if the new email is already in use by another account.
-    async updateProfile(id: string, changes: { 
+    async updateUser(id: string, changes: { 
         email?: string | null,
         firstName?: string | null,
         lastName?: string | null,
         gender?: Gender | null,
         birthday?: string | null,
         profilePictureUrl?: string | null
+    },  
+    password?: {
+        oldHash: string | null,
+        newHash: string | null
     }) {
         const result = await pool.query(
             `UPDATE users 
@@ -69,8 +73,9 @@ export class UserModel {
                 "lastName" = COALESCE($3, "lastName"),
                 gender = COALESCE($4, gender),
                 birthday = COALESCE($5, birthday),
-                "profilePictureUrl" = COALESCE($6, "profilePictureUrl")
-            WHERE id = $7`,
+                "profilePictureUrl" = COALESCE($6, "profilePictureUrl"),
+                "passwordHash" = COALESCE($8, "passwordHash")
+            WHERE id = $7 AND ($9::text IS NULL OR "passwordHash" = $9)`,
             [
                 changes.email?.trim().toLowerCase() || null,
                 changes.firstName || null,
@@ -78,7 +83,9 @@ export class UserModel {
                 changes.gender || null,
                 changes.birthday || null,
                 changes.profilePictureUrl || null,
-                id
+                id,
+                password?.newHash ?? null,
+                password?.oldHash ?? null
             ]
         );
         return result.rowCount === 1;

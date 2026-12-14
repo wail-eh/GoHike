@@ -91,6 +91,7 @@
     border: 1px solid var(--green);
     border-radius: 10px;
     background-color: var(--paper);
+    overflow-y: auto;
 }
 
 .account-socials dialog li + li {
@@ -128,17 +129,11 @@
 }
 
 /* sepecific to editAccount form */
-.account-edit-form {
-    margin-top: 28px;
-}
 
-.account-edit-actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 12px;
+#passwordEditError,
+#emailError {
+    color: red;
 }
-
 /* stack the profile and activity panels on narrow screens */
 .account-layout {
     display: grid;

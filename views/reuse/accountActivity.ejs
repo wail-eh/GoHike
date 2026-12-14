@@ -3,7 +3,7 @@
 <div class="account-activity">
                 <%
                     const activityTabs = [
-                        { id: 'trails', label: trailsLabel, count: 0, emptyMessage: 'No trails yet.' },
+                        { id: 'trails', label: trailsLabel, count: guides.length, emptyMessage: 'No trails yet.' },
                         { id: 'lists', label: 'Lists', count: 0, emptyMessage: 'No lists yet.' },
                         { id: 'planned-trails', label: 'Planned trails', count: 0, emptyMessage: 'No planned trails yet.' },
                         { id: 'statistics', label: 'Statistics', emptyMessage: 'No hiking statistics yet.' },
@@ -36,8 +36,17 @@
                         id="panel-<%= tab.id %>" 
                         role="tabpanel"
                         aria-labelledby="tab-<%= tab.id %>" 
-                        tabindex="0"<% if (index !== 0) { %> hidden<% } %>>
-                        <p><%= tab.emptyMessage %></p>
+                        tabindex="0"<% if (index !== 0) { %> hidden<% } %> 
+                    >
+                        <% if (tab.id === 'trails' && guides.length > 0) { %>
+                            <ul class="guide-grid">
+                                <% guides.forEach(guide => { %>
+                                    <%- include('guideCard', {guide}) %>
+                                <% }); %>
+                            </ul>
+                        <% } else { %>
+                            <p><%= tab.emptyMessage %></p>
+                        <% } %>
                     </div>
                 <% }); %>
             </div>

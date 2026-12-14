@@ -7,21 +7,20 @@
     ]) { %>
         <% const isEmpty = entries.length === 0; %>
 
-    <button type="button" 
-        data-connection-dialog="<%= action %>-dialog"
-        data-list-url="/user/profile/<%= profileId %>/<%= action %>">
-        >
-        <%= label %> (<span id="<%= action %>-count"><%= entries.length %></span>)
-    </button>
+        <button type="button" 
+            data-connection-dialog="<%= action %>-dialog"
+            data-list-url="/user/profile/<%= profileId %>/<%= action %>">
+            <%= label %> <span id="<%= action %>-count"><%= entries.length %></span>
+        </button>
 
-   <dialog id="<%= action %>-dialog" aria-labelledby="<%= action %>-title">
-        <h2 id="<%= action %>-title"><%= label %></h2>
-        <ul id="<%= action %>-list" tabindex="0" aria-label="<%= label %>" hidden></ul>
-        <p role="status" data-empty-message="<%= emptyMessage %>"></p>
+        <dialog id="<%= action %>-dialog" aria-labelledby="<%= action %>-title">
+            <h2 id="<%= action %>-title"><%= label %></h2>
+            <ul id="<%= action %>-list" tabindex="0" aria-label="<%= label %>" hidden></ul>
+            <p role="status" data-empty-message="<%= emptyMessage %>"></p>
 
-        <form method="dialog">
-            <button type="submit">Close</button>
-        </form>
-    </dialog>
+            <form method="dialog">
+                <button type="submit">Close</button>
+            </form>
+        </dialog>
     <% } %>
 </div>
