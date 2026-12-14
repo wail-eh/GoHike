@@ -1,0 +1,102 @@
+/* auto-fill makes as many columns of cards as there is room for */
+.guide-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+}
+
+.guide-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 0;
+}
+
+/* the border gets darker when the mouse is on the card */
+.guide-card:hover {
+    border-color: var(--forest);
+}
+
+.guide-card:hover .guide-card-title {
+    text-decoration: underline;
+}
+
+.guide-card-title {
+    color: var(--forest);
+    font-family: Georgia, "Times New Roman", serif;
+    text-decoration: none;
+}
+
+/* i stretch the link over the whole card so you can click anywhere on it */
+.guide-card-title::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.content-card .guide-card-info,
+.content-card .guide-card-rating {
+    margin: 0;
+    color: var(--green);
+    font-size: 14px;
+}
+
+/* small labels for the difficulty location and duration */
+.badge {
+    color: var(--green);
+    font-size: 14px;
+    font-weight: bold;
+}
+
+/* 1 dot is easy 2 dots is moderate and 3 dots is hard */
+.badge-easy,
+.badge-moderate,
+.badge-hard {
+    text-transform: capitalize;
+}
+
+.badge-easy {
+    color: #2e7d32;
+}
+
+.badge-moderate {
+    color: #b26a00;
+}
+
+.badge-hard {
+    color: #b3261e;
+}
+
+.badge-easy::before {
+    content: "●○○ ";
+}
+
+.badge-moderate::before {
+    content: "●●○ ";
+}
+
+.badge-hard::before {
+    content: "●●● ";
+}
+
+.stars {
+    color: #d49a1a;
+    letter-spacing: 2px;
+}
+
+/* for panel guide-cards */
+#panel-trails .guide-grid {
+    gap: 24px;
+}
+
+#panel-trails .guide-card {
+    border: 1px solid var(--green);
+    border-radius: 8px;
+    padding-inline-start: 2rem;
+}
+
+#panel-trails .guide-card:hover,
+#panel-trails .guide-card:focus-within {
+    border-color: var(--forest);
+}
