@@ -41,13 +41,17 @@ export class GuideModel {
         return result.rows[0].id;
     }
     // gets all guides with the name of their author newest first
-    async findAll() {
+    async findAll(authorId?: string) {
         const result = await pool.query<Guide>(
         `SELECT guides.*, users.username AS "authorUsername",
-            (SELECT ROUND(AVG(rating), 1)::float FROM reviews WHERE reviews."guideId" = guides.id) AS "averageRating",
-            (SELECT COUNT(*)::int FROM reviews WHERE reviews."guideId" = guides.id) AS "reviewCount"
+            (SELECT ROUND(AVG(rating), 1)::float 
+            FROM reviews WHERE reviews."guideId" = guides.id) AS "averageRating",
+            (SELECT COUNT(*)::int 
+            FROM reviews WHERE reviews."guideId" = guides.id) AS "reviewCount"
         FROM guides JOIN users ON guides."authorId" = users.id
-        ORDER BY guides."createdAt" DESC`
+        WHERE ($1::uuid IS NULL OR guides."authorId" = $1::uuid)
+        ORDER BY guides."createdAt" DESC`,
+        [authorId ?? null]
         );
         return result.rows;
     }

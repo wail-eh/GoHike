@@ -1,6 +1,6 @@
 import * as express from 'express';
 import * as argon2 from 'argon2'; // currently the strongest password hashing algorithm :D
-import { Gender, NewUser, User, UserModel } from '../models';
+import { Gender, GuideModel, NewUser, User, UserModel } from '../models';
 import { BaseController } from './base.controller';
 import { requireLogin } from '../middleware/requireLogin';
 import { requireGuest } from '../middleware/requireGuest';
@@ -275,13 +275,11 @@ export class UserController extends BaseController {
     async accountGet(req: express.Request, res: express.Response) {
         // requireLogin already checked that we have a userId in the session
         const user = await this.getAccountUser(req, res);
-        if (!user) {
-            // is already checked; 
-            return;
-        }
+
         const followModel = new FollowModel();
         const followers = await followModel.listFollowers(user.id);
         const following = await followModel.listFollowing(user.id);
+        const guides = await new GuideModel().findAll(user.id);
 
         res.render('account', {
             id: user.id,
@@ -292,7 +290,8 @@ export class UserController extends BaseController {
             email: user.email, 
             followers: followers, 
             following: following,
-            profilePictureUrl: user.profilePictureUrl
+            profilePictureUrl: user.profilePictureUrl,
+            guides: guides
         });
     }
 
@@ -440,12 +439,15 @@ export class UserController extends BaseController {
         const following = await followModel.listFollowing(id);
         const isFollower = await followModel.isFollower(viewerId, id);
 
+        const guides = await new GuideModel().findAll(id);
+
         res.render('profileView', {
             username: username,
             profile: {username, id, profilePictureUrl},
             followers: followers,
             following: following,
-            isFollower: isFollower
+            isFollower: isFollower,
+            guides: guides
         });
         
     }
