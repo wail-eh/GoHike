@@ -91,6 +91,7 @@
     border: 1px solid var(--green);
     border-radius: 10px;
     background-color: var(--paper);
+    overflow-y: auto;
 }
 
 .account-socials dialog li + li {
