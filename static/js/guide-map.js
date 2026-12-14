@@ -1,19 +1,18 @@
 /** Initialize the Leaflet map. */
 function initializeGuideMap() {
     const mapElement = document.getElementById('guide-map');
+    const savedRoute = mapElement.dataset.route;
     // L is provided by Leaflet, so we check if Leaflet is loaded by checking if L is defined
     if (typeof L === 'undefined') {
         mapElement.textContent = 'The map could not load.';
-        initializeGpxPicker();
+        if (!savedRoute) {
+            initializeGpxPicker();
+        }
         return;
     }
 
     // See https://leafletjs.com/examples-v1/quick-start/ and https://leafletjs.com/reference-1.9.4.html
-    // This starts the map centered on Brussels for now
-    const map = L.map(mapElement, {
-        center: [50.85, 4.35],
-        zoom: 7,
-    });
+    const map = L.map(mapElement);
 
     // copyright attribution for OpenStreetMap tiles is required by the OpenStreetMap license; see https://www.openstreetmap.org/copyright
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -21,6 +20,15 @@ function initializeGuideMap() {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(map);
 
+    // the detail page already has a saved route, so draw it and fit the whole route in view
+    if (savedRoute) {
+        const routeLayer = L.geoJSON(JSON.parse(savedRoute), { interactive: false }).addTo(map);
+        map.fitBounds(routeLayer.getBounds(), { padding: [20, 20], maxZoom: 15 });
+        return;
+    }
+
+    // This starts the map centered on Brussels for now
+    map.setView([50.85, 4.35], 7);
     initializeRoutePoints(map, mapElement.closest('form'));
 }
 
@@ -106,7 +114,9 @@ function initializeRoutePoints(map, form) {
     // a new set of points or a GPX preview makes a pending calculation outdated, so we cancel it
     function cancelRouteCalculation() {
         clearTimeout(routeTimer);
-        pendingRouteRequest.abort();
+        if (pendingRouteRequest) {
+            pendingRouteRequest.abort();
+        }
     }
 
     // first we clear the old line + give edits a moment to finish before sending another request

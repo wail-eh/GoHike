@@ -4,6 +4,7 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title><%= guide.title %> - GoHike</title>
+	<%- include('reuse/guideMapAssets') %>
 	<link rel="stylesheet" href="/css/guides.css">
 	<% if (clearDraftUserId) { %>
 		<script defer src="/js/guide-draft.js" data-clear-draft-user-id="<%= clearDraftUserId %>"></script>
@@ -20,6 +21,8 @@
 	</p>
 	<h2>Description</h2>
 	<p class="description"><%= guide.description %></p>
+	<h2>Route</h2>
+	<div id="guide-map" class="guide-map" data-route="<%= JSON.stringify(guide.route) %>"></div>
 	<a href="/guides">Back to all guides</a>
 </body>
 </html>
