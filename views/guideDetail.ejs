@@ -9,30 +9,32 @@
 </head>
 <body>
 	<%- include('reuse/navigation') %>
-
 	<main class="page-main">
 		<section class="content-card">
 			<article itemscope itemtype="https://schema.org/CreativeWork">
 				<h1 itemprop="name"><%= guide.title %></h1>
-				<p>
-					By <span itemprop="author"> 
-						<a href="/user/profile/<%= guide.authorId %>"><%= guide.authorUsername %></a> </span>
+				<p class="guide-author">
+					By <a href="/user/profile/<%= guide.authorId %>"><span itemprop="author"><%= guide.authorUsername %></span></a>
 					on <time itemprop="dateCreated" datetime="<%= guide.createdAt.toISOString() %>"><%= guide.createdAt.toLocaleDateString() %></time>
 				</p>
-				<% if (guide.authorId === userId) { %>
-					<a class="edit-guide-button" href="/guides/<%= guide.id %>/edit">Edit guide</a>
-				<% } %>
-				<p>
-					Location: <span itemprop="contentLocation"><%= guide.location %></span><br>
-					Difficulty: <%= guide.difficulty %><br>
-					Estimated duration: <%= guide.durationMinutes %> minutes
+
+				<div class="guide-badges">
+					<span class="badge badge-<%= guide.difficulty %>"><%= guide.difficulty %></span>
+					<span class="badge" itemprop="contentLocation"><%= guide.location %></span>
+					<span class="badge"><%= guide.durationMinutes %> min</span>
 					<meta itemprop="timeRequired" content="PT<%= guide.durationMinutes %>M">
-				</p>
-				<button class="button" type="button" id="distanceButton">How far is this hike from me?</button>
+				</div>
+
+				<div class="guide-actions">
+					<button class="button" type="button" id="distanceButton">How far is this hike from me?</button>
+					<% if (guide.authorId === userId) { %>
+						<a class="button button-light" href="/guides/<%= guide.id %>/edit">Edit guide</a>
+					<% } %>
+				</div>
 				<p id="distanceText"></p>
 				<h2>Description</h2>
 				<p class="description" itemprop="description"><%= guide.description %></p>
-				
+
 				<h2>Weather</h2>
 				<div id="weather" data-location="<%= guide.location %>">
 					<p>Loading the weather...</p>
@@ -44,7 +46,8 @@
 					<p>No reviews yet.</p>
 				<% } else { %>
 					<p class="rating-summary" itemprop="aggregateRating" itemscope itemtype="https://schema.org/AggregateRating">
-						Average rating: <span itemprop="ratingValue"><%= summary.average %></span> / <span itemprop="bestRating">5</span>
+						<span class="stars"><%= "★".repeat(Math.round(summary.average)) + "☆".repeat(5 - Math.round(summary.average)) %></span>
+						<span itemprop="ratingValue"><%= summary.average %></span> / <span itemprop="bestRating">5</span>
 						(<span itemprop="reviewCount"><%= summary.count %></span> reviews)
 					</p>
 				<% } %>
@@ -58,7 +61,7 @@
 				<form class="review-form" action="/guides/<%= guide.id %>/reviews" method="POST">
 					<h3>Write a review</h3>
 					<label for="rating">Rating</label>
-					<select name="rating" id="rating">
+					<select name="rating" id="rating" required>
 						<option value="">-- choose --</option>
 						<% for (let i = 5; i >= 1; i--) { %>
 							<option value="<%= i %>" <%= reviewInputs.get('rating') === String(i) ? 'selected' : '' %>><%= i %></option>
@@ -67,7 +70,7 @@
 					<div><%= reviewErrors.get("ratingError") %></div>
 
 					<label for="content">Comment</label>
-					<textarea name="content" id="content" rows="4" maxlength="1000"><%= reviewInputs.get('content') %></textarea>
+					<textarea name="content" id="content" rows="4" required maxlength="1000"><%= reviewInputs.get('content') %></textarea>
 					<div><%= reviewErrors.get("contentError") %></div>
 
 					<button type="submit">Post review</button>
@@ -77,7 +80,11 @@
 			<ul class="reviews">
 				<% reviews.forEach(review => { %>
 					<li>
-						<p><strong><%= review.authorUsername %></strong> · <%= review.rating %> / 5 · <%= review.createdAt.toLocaleDateString() %></p>
+						<p class="review-head">
+							<strong><%= review.authorUsername %></strong>
+							<span class="stars"><%= "★".repeat(review.rating) + "☆".repeat(5 - review.rating) %></span>
+							<span class="review-date"><%= review.createdAt.toLocaleDateString() %></span>
+						</p>
 						<p class="description"><%= review.content %></p>
 
 						<% if (review.authorId === userId) { %>
@@ -93,7 +100,7 @@
 									<div><%= reviewErrors.get("ratingError") %></div>
 
 									<label for="editContent">Comment</label>
-									<textarea name="content" id="editContent" rows="4" maxlength="1000"><%= review.content %></textarea>
+									<textarea name="content" id="editContent" rows="4" required maxlength="1000"><%= review.content %></textarea>
 									<div><%= reviewErrors.get("contentError") %></div>
 
 									<button type="submit">Save changes</button>
@@ -110,7 +117,7 @@
 
 						<% if (userId) { %>
 							<form class="reply-form" action="/guides/<%= guide.id %>/reviews/<%= review.id %>/replies" method="POST">
-								<input type="text" name="content" maxlength="1000" placeholder="Write a reply" aria-label="Reply">
+								<input type="text" name="content" required maxlength="1000" placeholder="Write a reply" aria-label="Reply">
 								<% if (reviewInputs.get('replyReviewId') === review.id) { %>
 									<div><%= reviewErrors.get("replyError") %></div>
 								<% } %>

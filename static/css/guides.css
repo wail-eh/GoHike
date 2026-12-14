@@ -22,7 +22,7 @@
     min-height: 48px;
     padding: 11px 14px;
     border: 1px solid var(--green);
-    border-radius: 10px;
+    border-radius: 4px;
     background-color: var(--paper);
     color: var(--ink);
     font: inherit;
@@ -37,14 +37,146 @@ ul {
 li {
     margin-bottom: 16px;
     padding: 16px 20px;
-    border: 1px solid var(--green);
-    border-radius: 14px;
-    background-color: white;
+    border: 1px solid #e2e2da;
+    border-radius: 4px;
+    background-color: #fcfcfa;
 }
 
 li a {
     font-size: 1.2rem;
     font-weight: bold;
+}
+
+.page-intro {
+    color: var(--green);
+}
+
+/* auto-fill makes as many columns of cards as there is room for */
+.guide-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+}
+
+.guide-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 0;
+}
+
+/* the border gets darker when the mouse is on the card */
+.guide-card:hover {
+    border-color: var(--forest);
+}
+
+.guide-card:hover .guide-card-title {
+    text-decoration: underline;
+}
+
+.guide-card-title {
+    color: var(--forest);
+    font-family: Georgia, "Times New Roman", serif;
+    text-decoration: none;
+}
+
+/* i stretch the link over the whole card so you can click anywhere on it */
+.guide-card-title::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.content-card .guide-card-info,
+.content-card .guide-card-rating {
+    margin: 0;
+    color: var(--green);
+    font-size: 14px;
+}
+
+/* small labels for the difficulty location and duration */
+.badge {
+    color: var(--green);
+    font-size: 14px;
+    font-weight: bold;
+}
+
+/* 1 dot is easy 2 dots is moderate and 3 dots is hard */
+.badge-easy,
+.badge-moderate,
+.badge-hard {
+    text-transform: capitalize;
+}
+
+.badge-easy {
+    color: #2e7d32;
+}
+
+.badge-moderate {
+    color: #b26a00;
+}
+
+.badge-hard {
+    color: #b3261e;
+}
+
+.badge-easy::before {
+    content: "●○○ ";
+}
+
+.badge-moderate::before {
+    content: "●●○ ";
+}
+
+.badge-hard::before {
+    content: "●●● ";
+}
+
+.stars {
+    color: #d49a1a;
+    letter-spacing: 2px;
+}
+
+/* top of the guide detail page */
+.content-card .guide-author {
+    color: var(--green);
+}
+
+.guide-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.guide-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+/* a light version of the button for the less important actions */
+.button-light {
+    border: 2px solid var(--forest);
+    background-color: transparent;
+    color: var(--forest);
+}
+
+.button-light:hover {
+    color: var(--paper);
+}
+
+.review-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.review-date {
+    color: var(--green);
+    font-size: 13px;
 }
 
 /* search form on the guide list page */
@@ -56,7 +188,8 @@ li a {
     margin-bottom: 24px;
 }
 
-.search-field {
+/* i need .content-card here or the margin of .content-card p wins */
+.content-card .search-field {
     flex: 1;
     min-width: 150px;
     margin: 0;
@@ -85,23 +218,22 @@ li a {
     min-height: 44px;
     padding: 10px 14px;
     border: 1px solid var(--green);
-    border-radius: 10px;
+    border-radius: 4px;
     background-color: var(--paper);
     color: var(--ink);
     font: inherit;
 }
 
-/* my buttons look like the round buttons from style.css */
+/* my buttons look like the buttons from style.css */
 #searchForm button,
 .review-form button,
-.reviews button,
-.edit-guide-button {
+.reviews button {
     display: inline-block;
     min-height: 44px;
     margin-top: 8px;
     padding: 10px 22px;
     border: 0;
-    border-radius: 999px;
+    border-radius: 4px;
     background-color: var(--forest);
     color: var(--paper);
     font: inherit;
@@ -112,19 +244,12 @@ li a {
 
 #searchForm button:hover,
 .review-form button:hover,
-.reviews button:hover,
-.edit-guide-button:hover {
+.reviews button:hover {
     background-color: var(--green);
 }
 
 #searchForm button {
     margin-top: 0;
-}
-
-.edit-guide-button {
-    display: inline-flex;
-    align-items: center;
-    margin: 0 0 16px;
 }
 
 .reviews .delete-button {
@@ -153,6 +278,7 @@ li a {
 /* reviews on the guide detail page */
 .rating-summary {
     color: var(--green);
+    font-size: 18px;
     font-weight: bold;
 }
 
@@ -160,7 +286,7 @@ li a {
     margin-bottom: 24px;
     padding: 20px;
     border: 1px solid var(--green);
-    border-radius: 14px;
+    border-radius: 4px;
 }
 
 .review-form h3 {
@@ -226,6 +352,13 @@ li a {
     flex: 1;
     min-width: 140px;
     margin-bottom: 0;
+    line-height: 1.6;
+}
+
+/* the day name is the first line of the card so i make it bold */
+.weather-days li::first-line {
+    color: var(--forest);
+    font-weight: bold;
 }
 
 .weather-credit {
@@ -248,14 +381,14 @@ li a {
 }
 
 .api-table th {
-    background-color: white;
+    background-color: var(--paper);
 }
 
 pre {
     overflow-x: auto;
     padding: 16px;
-    border-radius: 10px;
-    background-color: white;
+    border-radius: 4px;
+    background-color: var(--paper);
 }
 
 /* on phones i put the search fields and the reply form under each other */

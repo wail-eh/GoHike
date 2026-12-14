@@ -51,6 +51,21 @@ export class GuideModel {
         );
         return result.rows;
     }
+
+    // gets the newest guides for the home page
+    async findLatest(limit: number) {
+        const result = await pool.query<Guide>(
+        `SELECT guides.*, users.username AS "authorUsername",
+            (SELECT ROUND(AVG(rating), 1)::float FROM reviews WHERE reviews."guideId" = guides.id) AS "averageRating",
+            (SELECT COUNT(*)::int FROM reviews WHERE reviews."guideId" = guides.id) AS "reviewCount"
+        FROM guides JOIN users ON guides."authorId" = users.id
+        ORDER BY guides."createdAt" DESC
+        LIMIT $1`,
+            [limit]
+        );
+        return result.rows;
+    }
+    
     // gets one guide by its id or null if it does not exist
     async findById(id: string) {
         const result = await pool.query<Guide>(

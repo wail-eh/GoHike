@@ -26,9 +26,14 @@ body {
     flex-direction: column;
     margin: 0;
     min-height: 100vh;
-    background-color: var(--forest);
+    background-color: var(--paper);
     color: var(--ink);
     font-family: Arial;
+}
+
+/* the titles use a serif font so the site looks a bit like a hiking magazine */
+h1, h2, h3, .home-link {
+    font-family: Georgia, "Times New Roman", serif;
 }
 
 /* link style */
@@ -41,8 +46,13 @@ button, input {
     font: inherit;
 }
 
+/* the header stays at the top when you scroll and has a thin line under it */
 .site-header {
-    background-color: var(--paper);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background-color: white;
+    border-bottom: 1px solid #dcdcd4;
 }
 
 /* 
@@ -51,6 +61,8 @@ we also add padding so that the links are not right up against the edges of the 
 */
 .navigation {
     display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
     align-items: center;
     justify-content: space-between;
     padding: 16px;
@@ -58,29 +70,45 @@ we also add padding so that the links are not right up against the edges of the 
 
 /* remove the underline */
 .home-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 20px;
     font-weight: bold;
     text-decoration: none;
+}
+
+/* the small mountain logo next to the name */
+.logo-icon {
+    width: 28px;
+    height: 28px;
+    fill: var(--forest);
 }
 
 /* the account actions are also a horizontal flexbox (with a small gap between the links) */
 .navigation-actions {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 4px;
 }
 
-/* the login button is an ellipse shaped button, we also want the gap between the log in and registration button to be consistent on mobile */
+/* the navigation links have some padding so they are easy to click */
 .navigation-link {
+    white-space: nowrap;
     padding: 10px 12px;
-    border-radius: 999px;
     font-size: 14px;
     font-weight: bold;
     text-decoration: none;
 }
 
 .navigation-link:hover {
-    background-color: var(--green);
-    color: var(--paper);
+    text-decoration: underline;
+}
+
+/* the link of the page you are on */
+.navigation-link.active {
+    box-shadow: inset 0 -3px 0 var(--forest);
 }
 
 /* shared buttons style */
@@ -91,7 +119,7 @@ we also add padding so that the links are not right up against the edges of the 
     min-height: 48px;
     padding: 12px 24px;
     border: 0;
-    border-radius: 999px;
+    border-radius: 4px;
     background-color: var(--forest);
     color: var(--paper);
     font-weight: bold;
@@ -128,6 +156,7 @@ we also add padding so that the links are not right up against the edges of the 
 }
 /* the buttons in the header are smaller than the form buttons */
 .button-small {
+    white-space: nowrap;
     min-height: 42px;
     padding: 10px 12px;
     font-size: 14px;
@@ -150,8 +179,9 @@ we also add padding so that the links are not right up against the edges of the 
 .auth-card, .content-card {
     width: 100%;
     padding: 28px 24px;
-    border-radius: 18px;
-    background-color: var(--paper);
+    border: 1px solid #dcdcd4;
+    border-radius: 4px;
+    background-color: white;
 }
 
 .auth-card {
@@ -212,7 +242,7 @@ h1 {
     min-height: 48px;
     padding: 11px 14px;
     border: 1px solid var(--green);
-    border-radius: 10px;
+    border-radius: 4px;
     background-color: var(--paper);
     color: var(--ink);
 }
@@ -279,7 +309,7 @@ fieldset.form-field {
     margin: 0 0 24px;
     padding: 12px 16px;
     border: 1px solid var(--ink);
-    border-radius: 10px;
+    border-radius: 4px;
     font-weight: bold;
 }
 

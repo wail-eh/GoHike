@@ -5,34 +5,45 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>GoHike</title>
     <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/guides.css">
     <link rel="stylesheet" href="/css/home.css">
 </head>
 <body>
     <%- include('reuse/navigation') %>
-    <main class="page-main">
-        <section class="hero">
-            <div class="hero-box">
-                <h1>GoHike</h1>
-                <p>Find hiking guides written by other hikers, or share your own favourite trail.</p>
-                <div class="hero-buttons">
-                    <a class="button" href="/guides">Browse guides</a>
-                    <% if (loggedIn) { %>
-                        <a class="button" href="/guides/create">Create a guide</a>
-                    <% } else { %>
-                        <a class="button" href="/user/registration">Join GoHike</a>
-                    <% } %>
-                </div>
-            </div>
-        </section>
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Find your next hike</h1>
+            <p>Hiking guides written by other hikers, with reviews and the weather for each trail.</p>
 
-        <section class="content-card home-info">
-            <h2>How it works</h2>
-            <ul class="home-steps">
-                <li><strong>Search</strong> guides by name, place, difficulty or duration.</li>
-                <li><strong>Read</strong> the reviews of other hikers before you go.</li>
-                <li><strong>Share</strong> your own hikes and help others find good trails.</li>
-            </ul>
-            <p class="photo-credit">Photo by <a href="https://www.pexels.com/fr-fr/photo/vanoise-france-32447773/">Adrien Stachowiak</a> on Pexels</p>
+            <form class="hero-search" action="/guides" method="GET">
+                <input type="text" name="text" maxlength="100" placeholder="Where do you want to hike?" aria-label="Search guides">
+                <button class="button" type="submit">Search</button>
+            </form>
+
+            <% if (loggedIn) { %>
+                <a class="hero-link" href="/guides/create">Or share your own hike</a>
+            <% } else { %>
+                <a class="hero-link" href="/user/registration">Or create an account to share your own hikes</a>
+            <% } %>
+        </div>
+        <p class="photo-credit">Photo by <a href="https://www.pexels.com/fr-fr/photo/vanoise-france-32447773/">Adrien Stachowiak</a> on Pexels</p>
+    </section>
+
+    <main class="page-main">
+        <section class="content-card">
+            <div class="section-title">
+                <h2>Latest guides</h2>
+                <a href="/guides">See all guides</a>
+            </div>
+            <% if (guides.length === 0) { %>
+                <p>No guides yet. Be the first to share a hike!</p>
+            <% } else { %>
+                <ul class="guide-grid">
+                    <% guides.forEach(guide => { %>
+                        <%- include('reuse/guideCard', { guide }) %>
+                    <% }) %>
+                </ul>
+            <% } %>
         </section>
     </main>
 </body>
