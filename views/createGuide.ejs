@@ -17,25 +17,25 @@
 			<form class="auth-form" action="<%= formAction %>" method="POST">
 				<div class="form-field">
 					<label for="title">Title *</label>
-					<input type="text" name="title" id="title" maxlength="100" value="<%= inputs.get('title') %>" aria-invalid="<%= errors.has('titleError') %>">
+					<input type="text" name="title" id="title" required maxlength="100" value="<%= inputs.get('title') %>" aria-invalid="<%= errors.has('titleError') %>">
 					<p class="field-error"><%= errors.get("titleError") %></p>
 				</div>
 
 				<div class="form-field">
 					<label for="description">Description *</label>
-					<textarea name="description" id="description" rows="6"><%= inputs.get('description') %></textarea>
+					<textarea name="description" id="description" rows="6" required><%= inputs.get('description') %></textarea>
 					<p class="field-error"><%= errors.get("descriptionError") %></p>
 				</div>
 
 				<div class="form-field">
 					<label for="location">Location *</label>
-					<input type="text" name="location" id="location" maxlength="100" value="<%= inputs.get('location') %>" aria-invalid="<%= errors.has('locationError') %>">
+					<input type="text" name="location" id="location" required maxlength="100" placeholder="For example Namur or Spa" value="<%= inputs.get('location') %>" aria-invalid="<%= errors.has('locationError') %>">
 					<p class="field-error"><%= errors.get("locationError") %></p>
 				</div>
 
 				<div class="form-field">
 					<label for="difficulty">Difficulty *</label>
-					<select name="difficulty" id="difficulty">
+					<select name="difficulty" id="difficulty" required>
 						<option value="">-- choose --</option>
 						<option value="easy" <%= inputs.get('difficulty') === 'easy' ? 'selected' : '' %>>Easy</option>
 						<option value="moderate" <%= inputs.get('difficulty') === 'moderate' ? 'selected' : '' %>>Moderate</option>
@@ -46,7 +46,7 @@
 
 				<div class="form-field">
 					<label for="durationMinutes">Estimated duration (minutes) *</label>
-					<input type="number" name="durationMinutes" id="durationMinutes" min="1" value="<%= inputs.get('durationMinutes') %>" aria-invalid="<%= errors.has('durationMinutesError') %>">
+					<input type="number" name="durationMinutes" id="durationMinutes" required min="1" step="1" value="<%= inputs.get('durationMinutes') %>" aria-invalid="<%= errors.has('durationMinutesError') %>">
 					<p class="field-error"><%= errors.get("durationMinutesError") %></p>
 				</div>
 

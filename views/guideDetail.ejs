@@ -9,22 +9,12 @@
 </head>
 <body>
 	<%- include('reuse/navigation') %>
-	<h1><%= guide.title %></h1>
-	<p>By <a href="/user/profile/<%= guide.authorId %>"><%= guide.authorUsername %></a>
-		on <%= guide.createdAt.toLocaleDateString() %></p>
-	<p>
-		Location: <%= guide.location %><br>
-		Difficulty: <%= guide.difficulty %><br>
-		Estimated duration: <%= guide.durationMinutes %> minutes
-	</p>
-	<h2>Description</h2>
-	<p class="description"><%= guide.description %></p>
 	<main class="page-main">
 		<section class="content-card">
 			<article itemscope itemtype="https://schema.org/CreativeWork">
 				<h1 itemprop="name"><%= guide.title %></h1>
 				<p>
-					By <span itemprop="author"><%= guide.authorUsername %></span>
+					By <a href="/user/profile/<%= guide.authorId %>"><span itemprop="author"><%= guide.authorUsername %></span></a>
 					on <time itemprop="dateCreated" datetime="<%= guide.createdAt.toISOString() %>"><%= guide.createdAt.toLocaleDateString() %></time>
 				</p>
 				<% if (guide.authorId === userId) { %>
@@ -40,7 +30,7 @@
 				<p id="distanceText"></p>
 				<h2>Description</h2>
 				<p class="description" itemprop="description"><%= guide.description %></p>
-				
+
 				<h2>Weather</h2>
 				<div id="weather" data-location="<%= guide.location %>">
 					<p>Loading the weather...</p>
@@ -66,7 +56,7 @@
 				<form class="review-form" action="/guides/<%= guide.id %>/reviews" method="POST">
 					<h3>Write a review</h3>
 					<label for="rating">Rating</label>
-					<select name="rating" id="rating">
+					<select name="rating" id="rating" required>
 						<option value="">-- choose --</option>
 						<% for (let i = 5; i >= 1; i--) { %>
 							<option value="<%= i %>" <%= reviewInputs.get('rating') === String(i) ? 'selected' : '' %>><%= i %></option>
@@ -75,7 +65,7 @@
 					<div><%= reviewErrors.get("ratingError") %></div>
 
 					<label for="content">Comment</label>
-					<textarea name="content" id="content" rows="4" maxlength="1000"><%= reviewInputs.get('content') %></textarea>
+					<textarea name="content" id="content" rows="4" required maxlength="1000"><%= reviewInputs.get('content') %></textarea>
 					<div><%= reviewErrors.get("contentError") %></div>
 
 					<button type="submit">Post review</button>
@@ -101,7 +91,7 @@
 									<div><%= reviewErrors.get("ratingError") %></div>
 
 									<label for="editContent">Comment</label>
-									<textarea name="content" id="editContent" rows="4" maxlength="1000"><%= review.content %></textarea>
+									<textarea name="content" id="editContent" rows="4" required maxlength="1000"><%= review.content %></textarea>
 									<div><%= reviewErrors.get("contentError") %></div>
 
 									<button type="submit">Save changes</button>
@@ -118,7 +108,7 @@
 
 						<% if (userId) { %>
 							<form class="reply-form" action="/guides/<%= guide.id %>/reviews/<%= review.id %>/replies" method="POST">
-								<input type="text" name="content" maxlength="1000" placeholder="Write a reply" aria-label="Reply">
+								<input type="text" name="content" required maxlength="1000" placeholder="Write a reply" aria-label="Reply">
 								<% if (reviewInputs.get('replyReviewId') === review.id) { %>
 									<div><%= reviewErrors.get("replyError") %></div>
 								<% } %>
