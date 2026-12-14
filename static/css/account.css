@@ -111,18 +111,6 @@
     border-radius: 10px;
 }
 
-/* sepecific to editAccount form */
-.account-edit-form {
-    margin-top: 28px;
-}
-
-.account-edit-actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 12px;
-}
-
 .account-socials dialog form[method="dialog"] > button {
     min-height: 40px;
     padding: 8px 18px;
@@ -137,6 +125,18 @@
 
 .account-socials dialog form[method="dialog"] > button:hover {
     background-color: var(--green);
+}
+
+/* sepecific to editAccount form */
+.account-edit-form {
+    margin-top: 28px;
+}
+
+.account-edit-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
 }
 
 /* stack the profile and activity panels on narrow screens */
