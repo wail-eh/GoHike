@@ -1,104 +1,83 @@
+<% const isCreate = formAction === '/guides/create'; %>
 <!DOCTYPE html>
 <html lang="en">
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>New guide - GoHike</title>
-	<script defer src="/js/guide-gpx.js"></script>
-	<%- include('reuse/guideMapAssets') %>
-	<script defer src="/js/guide-draft.js"></script>
+	<title><%= pageTitle %> - GoHike</title>
+	<link rel="stylesheet" href="/css/style.css">
 	<link rel="stylesheet" href="/css/guides.css">
+	<% if (isCreate) { %>
+		<script defer src="/js/guide-gpx.js"></script>
+		<%- include('reuse/guideMapAssets') %>
+		<script defer src="/js/guide-draft.js"></script>
+	<% } %>
 </head>
 <body>
 	<%- include('reuse/navigation') %>
-	<h1>Create a new guide</h1>
-	<form id="create-guide-form" action="/guides/create" method="POST" data-draft-user-id="<%= draftUserId %>" data-restore-details-draft="<%= errors.size === 0 %>">
-		<table>
-			<tr>
-				<td>*Title:</td>
-				<td>
-					<input type="text" name="title" id="title" maxlength="100" value="<%= inputs.get('title') %>" />
-				</td>
-				<td>
-					<div id="titleError">
-						<%= errors.get("titleError") %>
-					</div>
-				</td>
-			</tr>
+	<main class="page-main">
+		<section class="content-card">
+			<h1><%= pageTitle %></h1>
+			<p class="required-note">Fields marked with * are mandatory</p>
 
-			<tr>
-				<td>*Description:</td>
-				<td>
-					<textarea name="description" id="description" rows="6" cols="40"><%= inputs.get('description') %></textarea>
-				</td>
-				<td>
-					<div id="descriptionError">
-						<%= errors.get("descriptionError") %>
-					</div>
-				</td>
-			</tr>
+			<form class="auth-form" action="<%= formAction %>" method="POST"
+				<% if (isCreate) { %>id="create-guide-form" data-draft-user-id="<%= draftUserId %>" data-restore-details-draft="<%= errors.size === 0 %>"<% } %>>
+				<div class="form-field">
+					<label for="title">Title *</label>
+					<input type="text" name="title" id="title" required maxlength="100" value="<%= inputs.get('title') %>" aria-invalid="<%= errors.has('titleError') %>">
+					<p class="field-error"><%= errors.get("titleError") %></p>
+				</div>
 
-			<tr>
-				<td>*Location:</td>
-				<td>
-					<input type="text" name="location" id="location" maxlength="100" value="<%= inputs.get('location') %>" />
-				</td>
-				<td>
-					<div id="locationError">
-						<%= errors.get("locationError") %>
-					</div>
-				</td>
-			</tr>
+				<div class="form-field">
+					<label for="description">Description *</label>
+					<textarea name="description" id="description" rows="6" required><%= inputs.get('description') %></textarea>
+					<p class="field-error"><%= errors.get("descriptionError") %></p>
+				</div>
 
-			<tr>
-				<td>*Difficulty:</td>
-				<td>
-					<select name="difficulty" id="difficulty">
+				<div class="form-field">
+					<label for="location">Location *</label>
+					<input type="text" name="location" id="location" required maxlength="100" placeholder="For example Namur or Spa" value="<%= inputs.get('location') %>" aria-invalid="<%= errors.has('locationError') %>">
+					<p class="field-error"><%= errors.get("locationError") %></p>
+				</div>
+
+				<div class="form-field">
+					<label for="difficulty">Difficulty *</label>
+					<select name="difficulty" id="difficulty" required>
 						<option value="">-- choose --</option>
 						<option value="easy" <%= inputs.get('difficulty') === 'easy' ? 'selected' : '' %>>Easy</option>
 						<option value="moderate" <%= inputs.get('difficulty') === 'moderate' ? 'selected' : '' %>>Moderate</option>
 						<option value="hard" <%= inputs.get('difficulty') === 'hard' ? 'selected' : '' %>>Hard</option>
 					</select>
-				</td>
-				<td>
-					<div id="difficultyError">
-						<%= errors.get("difficultyError") %>
-					</div>
-				</td>
-			</tr>
+					<p class="field-error"><%= errors.get("difficultyError") %></p>
+				</div>
 
-			<tr>
-				<td>*Estimated duration (minutes):</td>
-				<td>
-					<input type="number" name="durationMinutes" id="durationMinutes" min="1" value="<%= inputs.get('durationMinutes') %>" />
-				</td>
-				<td>
-					<div id="durationMinutesError">
-						<%= errors.get("durationMinutesError") %>
-					</div>
-				</td>
-			</tr>
-			<tr>
-				<td>
-					<h2>*Route</h2>
-					<input type="hidden" name="route" value="<%= inputs.get('route') ?? '' %>">
-					<p>You can add a route by either clicking on the map to add waypoints or by uploading a GPX file.</p>
-					<div id="guide-map" class="guide-map"></div>
-					<div id="mapRouteStatus" role="status"></div>
-					<p><button type="button" id="clear-route-points" class="route-point-action" disabled>Clear points</button></p>
-					<label for="gpxFile">Upload GPX file</label>
-					<input type="file" id="gpxFile" accept=".gpx">
-					<div id="gpxStatus" role="status"></div>
-					<div id="routeError" role="alert"><%= errors.get('routeError') %></div>
-				</td>
-			</tr>
+				<div class="form-field">
+					<label for="durationMinutes">Estimated duration (minutes) *</label>
+					<input type="number" name="durationMinutes" id="durationMinutes" required min="1" step="1" value="<%= inputs.get('durationMinutes') %>" aria-invalid="<%= errors.has('durationMinutesError') %>">
+					<p class="field-error"><%= errors.get("durationMinutesError") %></p>
+				</div>
 
-			<tr>
-				<td><input type="submit" value="Create guide" /></td>
-				<td><button type="button" id="discard-guide-draft">Discard draft</button></td>
-			</tr>
-		</table>
-	</form>
-	<p>Fields marked with * are mandatory.</p>
+				<% if (isCreate) { %>
+					<div class="form-field">
+						<h2>Route *</h2>
+						<input type="hidden" name="route" value="<%= inputs.get('route') ?? '' %>">
+						<p>You can add a route by either clicking on the map to add waypoints or by uploading a GPX file.</p>
+						<div id="guide-map" class="guide-map"></div>
+						<div id="mapRouteStatus" role="status"></div>
+						<p><button type="button" id="clear-route-points" class="route-point-action" disabled>Clear points</button></p>
+						<label for="gpxFile">Upload GPX file</label>
+						<input type="file" id="gpxFile" accept=".gpx">
+						<div id="gpxStatus" role="status"></div>
+						<p id="routeError" class="field-error" role="alert"><%= errors.get('routeError') %></p>
+					</div>
+				<% } %>
+
+				<button class="button" type="submit"><%= buttonText %></button>
+				<% if (isCreate) { %>
+					<button class="button button-light" type="button" id="discard-guide-draft">Discard draft</button>
+				<% } %>
+			</form>
+		</section>
+	</main>
 </body>
 </html>

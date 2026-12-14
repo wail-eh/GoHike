@@ -3,6 +3,8 @@ import * as session from 'express-session';
 import { BaseController } from "./controllers/base.controller";
 import { UserController } from "./controllers/user.controller";
 import { GuideController } from "./controllers/guide.controller";
+import { ApiController } from "./controllers/api.controller";
+import { GuideModel } from "./models";
 import * as path from 'path';
 
 export class App {
@@ -23,6 +25,7 @@ export class App {
         // Add new controllers here
         this.addController(new UserController());
         this.addController(new GuideController());
+        this.addController(new ApiController());
 
         // We link the router of each controller to our server
         this.controllers.forEach(controller => {
@@ -68,11 +71,16 @@ export class App {
         // we make the login state available to EJS pages so that we can show the session state
         this.app.use((req, res, next) => {
             res.locals.loggedIn = (req.session.userId !== undefined);
+            res.locals.currentPath = req.path;
             next();
         });
 
-        // we display the home.ejs page when someone visits the homepage instead of index.html
-        this.app.get('/', (req, res) => res.render('home'));
+        // the home page shows the 3 newest guides
+        this.app.get('/', (req, res, next) => {
+            new GuideModel().findLatest(3)
+                .then(guides => res.render('home', { guides }))
+                .catch(next);
+        });
     }
 
     public listen() {

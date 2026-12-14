@@ -1,29 +1,45 @@
-body {
-    font-family: Arial, sans-serif;
-    max-width: 800px;
-    margin: 0 auto;
-    padding: 1rem;
-    line-height: 1.5;
+/* extra styles for the guide pages and the api page */
+/* the colors come from style.css so every page uses the same ones */
+
+/* my cards have more text so i give the paragraphs and titles some space */
+.content-card p {
+    margin: 0 0 12px;
 }
 
-nav a {
-    margin-right: 1rem;
+.content-card h2 {
+    margin: 28px 0 12px;
+    color: var(--forest);
 }
 
-h1 {
-    color: #2f6b3a;
+.description {
+    white-space: pre-line;
 }
 
+/* text areas and selects look the same as the inputs from style.css */
+.form-field > textarea,
+.form-field > select {
+    width: 100%;
+    min-height: 48px;
+    padding: 11px 14px;
+    border: 1px solid var(--green);
+    border-radius: 4px;
+    background-color: var(--paper);
+    color: var(--ink);
+    font: inherit;
+}
+
+/* the guide list and the reviews are white cards inside the page card */
 ul {
     list-style: none;
     padding: 0;
 }
 
 li {
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    padding: 1rem;
-    margin-bottom: 1rem;
+    margin-bottom: 16px;
+    padding: 16px 20px;
+    border: 1px solid #e2e2da;
+    border-radius: 4px;
+    background-color: #fcfcfa;
 }
 
 li a {
@@ -31,21 +47,205 @@ li a {
     font-weight: bold;
 }
 
-input,
-textarea,
-select {
+.page-intro {
+    color: var(--green);
+}
+
+/* auto-fill makes as many columns of cards as there is room for */
+.guide-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+}
+
+.guide-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 0;
+}
+
+/* the border gets darker when the mouse is on the card */
+.guide-card:hover {
+    border-color: var(--forest);
+}
+
+.guide-card:hover .guide-card-title {
+    text-decoration: underline;
+}
+
+.guide-card-title {
+    color: var(--forest);
+    font-family: Georgia, "Times New Roman", serif;
+    text-decoration: none;
+}
+
+/* i stretch the link over the whole card so you can click anywhere on it */
+.guide-card-title::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.content-card .guide-card-info,
+.content-card .guide-card-rating {
+    margin: 0;
+    color: var(--green);
+    font-size: 14px;
+}
+
+/* small labels for the difficulty location and duration */
+.badge {
+    color: var(--green);
+    font-size: 14px;
+    font-weight: bold;
+}
+
+/* 1 dot is easy 2 dots is moderate and 3 dots is hard */
+.badge-easy,
+.badge-moderate,
+.badge-hard {
+    text-transform: capitalize;
+}
+
+.badge-easy {
+    color: #2e7d32;
+}
+
+.badge-moderate {
+    color: #b26a00;
+}
+
+.badge-hard {
+    color: #b3261e;
+}
+
+.badge-easy::before {
+    content: "●○○ ";
+}
+
+.badge-moderate::before {
+    content: "●●○ ";
+}
+
+.badge-hard::before {
+    content: "●●● ";
+}
+
+.stars {
+    color: #d49a1a;
+    letter-spacing: 2px;
+}
+
+/* top of the guide detail page */
+.content-card .guide-author {
+    color: var(--green);
+}
+
+.guide-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.guide-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+/* a light version of the button for the less important actions */
+.button-light {
+    border: 2px solid var(--forest);
+    background-color: transparent;
+    color: var(--forest);
+}
+
+.button-light:hover {
+    color: var(--paper);
+}
+
+.review-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.review-date {
+    color: var(--green);
+    font-size: 13px;
+}
+
+/* search form on the guide list page */
+#searchForm {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+/* i need .content-card here or the margin of .content-card p wins */
+.content-card .search-field {
+    flex: 1;
+    min-width: 150px;
+    margin: 0;
+}
+
+/* labels above the fields like on the login page */
+.search-field label,
+.review-form label,
+.reviews label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--forest);
+    font-size: 14px;
+    font-weight: bold;
+}
+
+/* the inputs of my forms look like the inputs from style.css */
+#searchForm input,
+#searchForm select,
+.review-form select,
+.review-form textarea,
+.reviews select,
+.reviews textarea,
+.reply-form input {
     width: 100%;
-    padding: 0.4rem;
-    box-sizing: border-box;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 1px solid var(--green);
+    border-radius: 4px;
+    background-color: var(--paper);
+    color: var(--ink);
+    font: inherit;
 }
 
-/* only applies to elements with an ID that ends with "Error" so not every div gets this style */
-form [id$="Error"] {
-    color: #c0392b;
+/* my buttons look like the buttons from style.css */
+#searchForm button,
+.review-form button,
+.reviews button {
+    display: inline-block;
+    min-height: 44px;
+    margin-top: 8px;
+    padding: 10px 22px;
+    border: 0;
+    border-radius: 4px;
+    background-color: var(--forest);
+    color: var(--paper);
+    font: inherit;
+    font-weight: bold;
+    text-decoration: none;
+    cursor: pointer;
 }
 
-.description {
-    white-space: pre-line;
+#searchForm button:hover,
+.review-form button:hover,
+.reviews button:hover {
+    background-color: var(--green);
 }
 
 .guide-map {
@@ -78,14 +278,167 @@ form [id$="Error"] {
     padding: 0 12px;
 }
 
+#searchForm button {
+    margin-top: 0;
+}
+
+.reviews .delete-button {
+    background-color: #8b2e24;
+}
+
+.reviews .delete-button:hover {
+    background-color: #6e231c;
+}
+
+/* errors look like the field errors from style.css */
+.error,
+.search-error,
+.review-form div,
+.reviews form div {
+    margin-top: 6px;
+    color: var(--forest);
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.error:empty {
+    display: none;
+}
+
+/* reviews on the guide detail page */
+.rating-summary {
+    color: var(--green);
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.review-form {
+    margin-bottom: 24px;
+    padding: 20px;
+    border: 1px solid var(--green);
+    border-radius: 4px;
+}
+
+.review-form h3 {
+    margin-top: 0;
+}
+
+.reviews details {
+    margin: 8px 0;
+}
+
+.reviews summary {
+    color: var(--forest);
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* i need .content-card here or the margin of .content-card p wins */
+.content-card .reply {
+    margin: 12px 0 0 16px;
+    padding-left: 12px;
+    border-left: 3px solid var(--green);
+}
+
+.reply-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.reply-form input {
+    flex: 1;
+    width: auto;
+    min-width: 150px;
+}
+
+.reply-form button {
+    margin-top: 0;
+}
+
+.reply-form div {
+    width: 100%;
+}
+
+#distanceText {
+    margin-top: 12px;
+    color: var(--green);
+    font-weight: bold;
+}
+
+#distanceText:empty {
+    display: none;
+}
+
+/* the weather days are next to each other and go under each other when there is no space */
+.weather-days {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.weather-days li {
+    flex: 1;
+    min-width: 140px;
+    margin-bottom: 0;
+    line-height: 1.6;
+}
+
+/* the day name is the first line of the card so i make it bold */
+.weather-days li::first-line {
+    color: var(--forest);
+    font-weight: bold;
+}
+
+.weather-credit {
+    color: var(--green);
+    font-size: 13px;
+}
+
+/* api documentation page */
+.api-table {
+    width: 100%;
+    margin-bottom: 16px;
+    border-collapse: collapse;
+}
+
+.api-table th,
+.api-table td {
+    padding: 8px;
+    border: 1px solid var(--green);
+    text-align: left;
+}
+
+.api-table th {
+    background-color: var(--paper);
+}
+
+pre {
+    overflow-x: auto;
+    padding: 16px;
+    border-radius: 4px;
+    background-color: var(--paper);
+}
+
+/* on phones i put the search fields and the reply form under each other */
 @media (max-width: 600px) {
-    table,
-    tr,
-    td {
-        display: block;
+    #searchForm {
+        flex-direction: column;
+        align-items: stretch;
     }
 
-    td {
-        padding: 0.2rem 0;
+    .reply-form {
+        flex-direction: column;
+    }
+
+    .content-card .reply {
+        margin-left: 8px;
+    }
+
+    /* the api tables are too wide for a phone so they can scroll sideways */
+    .api-table {
+        display: block;
+        overflow-x: auto;
     }
 }

@@ -1,0 +1,100 @@
+/* the photo goes over the whole width of the screen under the navigation */
+/* the dark gradient at the bottom makes the white text easy to read */
+.hero {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: 460px;
+    padding: 32px 16px 44px;
+    background-image: linear-gradient(to top, rgba(20, 38, 31, 0.9), rgba(20, 38, 31, 0.1)), url("/images/hero.jpg");
+    background-size: cover;
+    background-position: center;
+    color: var(--paper);
+}
+
+.hero-content {
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+}
+
+.hero h1 {
+    margin-bottom: 8px;
+    font-size: 36px;
+}
+
+/* i keep the text narrow so it does not cover the hiker in the middle of the photo */
+.hero p {
+    max-width: 440px;
+    margin: 0 0 20px;
+}
+
+/* the search field and the button are on one line */
+.hero-search {
+    display: flex;
+    gap: 8px;
+    max-width: 440px;
+    margin-bottom: 12px;
+}
+
+.hero-search input {
+    flex: 1;
+    min-width: 0;
+    min-height: 48px;
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 4px;
+    font: inherit;
+}
+
+.hero-search .button {
+    border-radius: 4px;
+}
+
+.hero-link {
+    color: var(--paper);
+    font-size: 14px;
+}
+
+.photo-credit {
+    position: absolute;
+    right: 16px;
+    bottom: 8px;
+    margin: 0;
+    font-size: 11px;
+    opacity: 0.8;
+}
+
+.photo-credit a {
+    color: var(--paper);
+}
+
+/* title on the left and the link on the right */
+.section-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.content-card .section-title h2 {
+    margin: 0;
+}
+
+.section-title a {
+    font-weight: bold;
+}
+
+/* on a computer the photo and the title can be bigger */
+@media (min-width: 601px) {
+    .hero {
+        min-height: 560px;
+        padding: 48px 24px 56px;
+    }
+
+    .hero h1 {
+        font-size: 48px;
+    }
+}

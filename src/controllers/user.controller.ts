@@ -1,9 +1,26 @@
 import * as express from 'express';
 import * as argon2 from 'argon2'; // currently the strongest password hashing algorithm :D
-import { Gender, NewUser, UserModel } from '../models';
+import { Gender, NewUser, User, UserModel } from '../models';
 import { BaseController } from './base.controller';
 import { requireLogin } from '../middleware/requireLogin';
 import { requireGuest } from '../middleware/requireGuest';
+import { FollowModel } from '../models/follow.model';
+import { DatabaseError } from 'pg';
+import multer = require('multer');
+const sharp = require('sharp');
+
+/*Parse for to get picture and check for size and format*/ 
+const parseAccountEditForm = multer({
+    storage: multer.memoryStorage(),
+    limits: {fileSize: 5 * (2**20), files: 1, fields: 6}
+}).single('profilePicture');
+
+function isUniqueViolationError(error: unknown, constraint: string): boolean {
+    return error instanceof DatabaseError 
+    && error.code === '23505' 
+    && error.constraint === constraint;
+}
+
 
 export class UserController extends BaseController {
 
@@ -29,6 +46,30 @@ export class UserController extends BaseController {
         // Example of using the requireLogin middleware to protect a route
         this.router.get('/account', requireLogin, (req, res, next) => {
             this.accountGet(req, res).catch(next);
+        });
+        this.router.get('/account/edit', requireLogin, (req, res, next) => {
+            this.editAccountGet(req, res).catch(next);
+        });
+        this.router.post('/account/edit', requireLogin, (req, res, next) => {
+            parseAccountEditForm(req, res, error => {
+                this.editAccountPost(req, res, error).catch(next);
+            })
+        });
+
+        this.router.get('/profile/:id', requireLogin, (req, res, next) => {
+            this.profileGet(req, res).catch(next);
+        });
+
+        this.router.post('/profile/:id/follow', requireLogin, (req, res, next) =>{
+            this.profileFollowPost(req, res).catch(next);
+        });
+
+        this.router.get('/profile/:id/followers', requireLogin, (req, res, next) => {
+            this.profileConnectionsGet(req, res, 'followers').catch(next);
+        });
+
+        this.router.get('/profile/:id/following', requireLogin, (req, res, next) => {
+            this.profileConnectionsGet(req, res, 'following').catch(next);
         });
     }
 
@@ -79,7 +120,7 @@ export class UserController extends BaseController {
         } else if (!this._isEmailValid(email)) {
             errors.set("emailError", "Please enter a valid email address.");
         } else if (await userModel.findByEmail(email)) {
-            errors.set("emailError", "An account with this email already exists.");
+            errors.set("emailError", "This email is already used by another account.");
         } else {
             inputs.set("email", email);
         }
@@ -129,9 +170,24 @@ export class UserController extends BaseController {
                 firstName: inputs.get("firstName"),
                 lastName: inputs.get("lastName"),
                 gender: inputs.get("gender") as Gender,
-                birthday: inputs.get("birthday")
+                birthday: inputs.get("birthday"),
+                profilePictureUrl: null
             };
-            const user = await userModel.create(newUser);
+            let user: User;
+            try {
+                user = await userModel.create(newUser);
+            }  catch (error) {
+                if (isUniqueViolationError(error, "users_email_unique")) {
+                    errors.set("emailError", "This email is already used by another account.");
+                } else if (isUniqueViolationError(error, "users_username_unique")) {
+                    errors.set("userNameError", "This username is already taken.");
+                } else {
+                    throw error;
+                }
+
+                res.status(409).render("registration", { errors, inputs });
+                return;
+            }
 
             // we pass only the confirmation fields to the view WITHOUT the password hash
             res.render("registrationSuccess", {
@@ -207,27 +263,246 @@ export class UserController extends BaseController {
         });
     }
 
+    /** Helper function to retrieve the user's account information form the db */
+    private async getAccountUser(req: express.Request, res: express.Response) {
+        // requireLogin has already checked that we have a userId in the session
+        const user = await new UserModel().findById(req.session.userId!);
+        if (!user) {
+            // if the user was deleted from the database, we log them out and redirect to login page
+            delete req.session.userId;
+            res.redirect(303, '/user/login');
+        }
+        return user;
+    }
+    
     /** Show the account page after requireLogin lets the request through. */
     async accountGet(req: express.Request, res: express.Response) {
         // requireLogin already checked that we have a userId in the session
-        const user = await new UserModel().findById(req.session.userId!);
+        const user = await this.getAccountUser(req, res);
         if (!user) {
-            // if the account was deleted, we remove the login from the session
-            delete req.session.userId;
-            res.redirect('/user/login');
+            // is already checked; 
             return;
         }
-        res.render('account', { username: user.username, email: user.email });
+        const followModel = new FollowModel();
+        const followers = await followModel.listFollowers(user.id);
+        const following = await followModel.listFollowing(user.id);
+
+        res.render('account', {
+            id: user.id,
+            username: user.username, 
+            firstName: user.firstName, 
+            lastName: user.lastName,
+            gender: user.gender,
+            email: user.email, 
+            followers: followers, 
+            following: following,
+            profilePictureUrl: user.profilePictureUrl
+        });
     }
 
-    /**
-	 * Check if a string is actually provided
-	 * 
-	 * @param {string} param Provided string
-	 * @returns {boolean} Valid or not
-	 */
-	private _isGiven(param: string): boolean {
-		return typeof param === "string" && param.trim().length > 0;
+    /** helper for below*/
+    private renderEditAccount(res: express.Response, user: User, emailError = '', ProfileError = '') {
+        res.render('editAccount', {
+            username: user.username, 
+            firstName: user.firstName, 
+            lastName: user.lastName,
+            gender: user.gender,
+            birthday: user.birthday,
+            profilePictureUrl: user.profilePictureUrl,
+            email: user.email,
+            emailError: emailError,
+            ProfileError: ProfileError
+        });
+    }
+    /** calls the helper function to get the account user to be edited*/
+    async editAccountGet(req: express.Request, res: express.Response) {
+        const user = await this.getAccountUser(req, res);
+        if (!user) {
+            // is already checked; 
+            return;
+        }
+        this.renderEditAccount(res, user);
+    }
+
+    //** Updates the user's account information, if valid */
+    async editAccountPost(req: express.Request, res: express.Response, UploadError?: unknown) {
+        const user = await this.getAccountUser(req, res);
+        if (!user) {
+            // is already checked; 
+            return;
+        }
+
+        if (UploadError) {
+            const msg = UploadError instanceof multer.MulterError 
+                && UploadError.code === 'LIMIT_FILE_SIZE'
+                ? 'The profile picture must be 5MB or smaller.'
+                : 'uploading failed.';
+            this.renderEditAccount(res.status(400), user, '', msg);
+            return;
+        }
+        
+        const readText = (value: unknown): string =>
+            typeof value === 'string' ? value.trim() : '';
+
+        const body = req.body ?? {};
+        const email = readText(body.email);
+        const firstName = readText(body.firstName);
+        const lastName = readText(body.lastName);
+        const gender = readText(body.gender);
+        const birthday = readText(body.birthday);
+        let profilePictureUrl: string | null = null;
+
+        //no chanegs made, no db query
+        if (!email && !firstName && !lastName && !gender && !birthday && !req.file) {
+            res.status(400).send('No changes made.');
+            return;
+        }
+
+        if (email && !this._isEmailValid(email)) {
+            this.renderEditAccount(res.status(400), user, "Please enter a valid email address.");
+            return;
+        }
+        if (gender !== '' && gender !== 'male' && gender !== 'female' && gender !== 'unspecified') {
+            this.renderEditAccount(res.status(400), user,"", "Please select one of the listed gender options.");
+            return;
+        }
+        if (birthday && !this._isValidDate(birthday)) {
+            this.renderEditAccount(res.status(400), user,"", "Please enter a valid birthday.");
+            return;
+        }
+
+        
+
+        /* requests (image) file; no file, skips and go to next try*/
+        if (req.file) {
+            try {
+                const image = sharp(req.file.buffer, {limitInputPixels: 40_000_000});
+                const { format } = await image.metadata(); 
+
+                if (format !== 'jpeg' && format !== 'png' && format !== 'webp') {
+                    this.renderEditAccount(res.status(400), user, '', 'Invalid format, picture should be JPEG, PNG or WebP.');
+                    return;
+                }
+                const picture = await image.resize(256,256).webp().toBuffer();
+                profilePictureUrl = 'data:image/webp;base64,' + picture.toString('base64');
+            } catch (error) {
+                console.error('Profile')
+                this.renderEditAccount(res.status(400), user, '', 'Image could not be uploaded. Try another image.');
+                return;
+            }
+        }
+
+        //try to update the user profile
+        try {
+            const updated = await new UserModel().updateProfile(user.id, {
+                email: email || null,
+                firstName: firstName || null,
+                lastName: lastName || null,
+                gender: gender || null,
+                birthday: birthday || null,
+                profilePictureUrl: profilePictureUrl
+            });
+
+            //user has been deleted from the database, they get logged out and redirected
+            if (!updated) {
+                delete req.session.userId;
+                res.redirect(303, '/user/login');
+                return;
+            }   
+        } catch (error) {
+            if (!isUniqueViolationError(error, "users_email_unique")) {
+                throw error
+            }
+            this.renderEditAccount(res.status(409), 
+                user, 
+                "This email is already used by another account. Please use a different email address."
+            );
+            return;
+        }
+        res.redirect(303, '/user/account');
+    }
+
+    async profileGet(req: express.Request, res: express.Response) {
+        const profileId = req.params.id;
+        const user = await new UserModel().findById(profileId);
+        const viewerId = req.session.userId!;
+
+        if (!user) {
+            res.status(404).send('Profile Not found. (ID doesnt match any existing user)')
+            return;
+        }
+
+        /** user shouldnt try to look at his own profileView */
+        if (user.id === viewerId) {
+            res.redirect(303, '/user/account');
+            return;
+        }
+
+        const { id, username, profilePictureUrl } = user;
+        const followModel = new FollowModel();
+        const followers = await followModel.listFollowers(id);
+        const following = await followModel.listFollowing(id);
+        const isFollower = await followModel.isFollower(viewerId, id);
+
+        res.render('profileView', {
+            username: username,
+            profile: {username, id, profilePictureUrl},
+            followers: followers,
+            following: following,
+            isFollower: isFollower
+        });
+        
+    }
+
+    async profileFollowPost(req: express.Request, res: express.Response) {
+        const followerId = req.session.userId!;
+        const action = req.body?.action;
+
+        if (action !== 'follow' && action !== 'unfollow') {
+            res.status(400).json({ error: 'Invalid follow action'});
+            return;
+        }
+
+        const targetUser = await new UserModel().findById(req.params.id);
+
+        if (!targetUser) {
+            res.status(404).send('User not found');
+            return;
+        }
+
+        if (followerId === targetUser.id) {
+            res.status(400).json({error: "You can't follow yourself"})
+            return;
+        }
+
+        const followModel = new FollowModel();
+        const setFollow = action === 'follow'; /** might need revision */
+
+        await followModel.setFollowing(followerId, targetUser.id, setFollow);
+
+        const followers = await followModel.listFollowers(targetUser.id)
+        res.json({ isFollower: setFollow, followers });
+    }
+
+    private async profileConnectionsGet( req: express.Request, res: express.Response, kind: 'followers' | 'following') {
+        const followerId = req.params.id;
+        const followModel = new FollowModel();
+
+        const users = kind === 'followers'
+            ? await followModel.listFollowers(followerId)
+            : await followModel.listFollowing(followerId);
+
+        res.json(users);
+    }    
+
+        /**
+         * Check if a string is actually provided
+         * 
+         * @param {string} param Provided string
+         * @returns {boolean} Valid or not
+         */
+        private _isGiven(param: string): boolean {
+            return typeof param === "string" && param.trim().length > 0;
 	}
 
     /**
