@@ -45,19 +45,7 @@
 				<% } else { %>
 					<ul class="guide-grid">
 						<% guides.forEach(guide => { %>
-							<li class="guide-card">
-								<span class="badge badge-<%= guide.difficulty %>"><%= guide.difficulty %></span>
-								<a class="guide-card-title" href="/guides/<%= guide.id %>"><%= guide.title %></a>
-								<p class="guide-card-info"><%= guide.location %> · <%= guide.durationMinutes %> min</p>
-								<p class="guide-card-rating">
-									<% if (guide.reviewCount === 0) { %>
-										No reviews yet
-									<% } else { %>
-										<span class="stars"><%= "★".repeat(Math.round(guide.averageRating)) + "☆".repeat(5 - Math.round(guide.averageRating)) %></span>
-										<%= guide.averageRating %> (<%= guide.reviewCount %>)
-									<% } %>
-								</p>
-							</li>
+							<%- include('reuse/guideCard', { guide }) %>
 						<% }) %>
 					</ul>
 				<% } %>

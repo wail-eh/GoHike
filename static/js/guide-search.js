@@ -1,11 +1,8 @@
 const searchForm = document.getElementById("searchForm");
 const results = document.getElementById("results");
 
-// runs when the user clicks search
-// it asks the server for the matching guides and shows them without reloading the page
-searchForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-
+// asks the server for the matching guides and shows them without reloading the page
+async function runSearch() {
     const params = new URLSearchParams(new FormData(searchForm));
     const response = await fetch("/api/guides?" + params.toString());
     const data = await response.json();
@@ -15,7 +12,20 @@ searchForm.addEventListener("submit", async (event) => {
         return;
     }
     showGuides(data);
+}
+
+searchForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    runSearch();
 });
+
+// when you search on the home page you arrive here with ?text=... in the url
+// then i put the text in the search field and search right away
+const textFromHome = new URLSearchParams(window.location.search).get("text");
+if (textFromHome) {
+    document.getElementById("searchText").value = textFromHome;
+    runSearch();
+}
 
 // shows the guides as a list inside the results div
 function showGuides(guides) {
