@@ -28,30 +28,47 @@ function showGuides(guides) {
     }
 
     const list = document.createElement("ul");
+    list.className = "guide-grid";
 
     guides.forEach(guide => {
-        const item = document.createElement("li");
-
-        const link = document.createElement("a");
-        link.href = "/guides/" + guide.id;
-        link.textContent = guide.title;
-
-        let rating = "no reviews yet";
-        if (guide.reviewCount > 0) {
-            rating = guide.averageRating + " / 5 (" + guide.reviewCount + " reviews)";
-        }
-
-        const info = document.createElement("p");
-        info.innerText = "Location: " + guide.location
-            + "\nDifficulty: " + guide.difficulty
-            + "\nEstimated duration: " + guide.durationMinutes + " minutes"
-            + "\nRating: " + rating;
-
-        item.append(link, info);
-        list.append(item);
+        list.append(makeGuideCard(guide));
     });
 
     results.append(list);
+}
+
+// makes one guide card with the same html as the cards in guideList.ejs
+function makeGuideCard(guide) {
+    const card = document.createElement("li");
+    card.className = "guide-card";
+
+    const badge = document.createElement("span");
+    badge.className = "badge badge-" + guide.difficulty;
+    badge.textContent = guide.difficulty;
+
+    const link = document.createElement("a");
+    link.className = "guide-card-title";
+    link.href = "/guides/" + guide.id;
+    link.textContent = guide.title;
+
+    const info = document.createElement("p");
+    info.className = "guide-card-info";
+    info.textContent = guide.location + " · " + guide.durationMinutes + " min";
+
+    const rating = document.createElement("p");
+    rating.className = "guide-card-rating";
+    if (guide.reviewCount === 0) {
+        rating.textContent = "No reviews yet";
+    } else {
+        const fullStars = Math.round(guide.averageRating);
+        const stars = document.createElement("span");
+        stars.className = "stars";
+        stars.textContent = "★".repeat(fullStars) + "☆".repeat(5 - fullStars);
+        rating.append(stars, " " + guide.averageRating + " (" + guide.reviewCount + ")");
+    }
+
+    card.append(badge, link, info, rating);
+    return card;
 }
 
 // shows the error messages that the server sent back

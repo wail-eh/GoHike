@@ -37,14 +37,140 @@ ul {
 li {
     margin-bottom: 16px;
     padding: 16px 20px;
-    border: 1px solid var(--green);
+    border: 1px solid #d9ded9;
     border-radius: 14px;
     background-color: white;
+    box-shadow: 0 2px 8px rgba(31, 58, 48, 0.08);
 }
 
 li a {
     font-size: 1.2rem;
     font-weight: bold;
+}
+
+.page-intro {
+    color: var(--green);
+}
+
+/* the guides are shown in a grid of cards
+   auto-fill makes as many columns as there is room for */
+.guide-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+}
+
+.guide-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 0;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+/* the card goes up a bit when the mouse is on it */
+.guide-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(31, 58, 48, 0.18);
+}
+
+.guide-card-title {
+    color: var(--forest);
+    text-decoration: none;
+}
+
+/* i stretch the link over the whole card so you can click anywhere on it */
+.guide-card-title::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.content-card .guide-card-info,
+.content-card .guide-card-rating {
+    margin: 0;
+    color: var(--green);
+    font-size: 14px;
+}
+
+/* small round labels for the difficulty location and duration */
+.badge {
+    align-self: flex-start;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background-color: #e4e9e5;
+    color: var(--forest);
+    font-size: 13px;
+    font-weight: bold;
+}
+
+/* the difficulty is saved in lowercase so i show it with a capital letter */
+.badge-easy,
+.badge-moderate,
+.badge-hard {
+    text-transform: capitalize;
+}
+
+.badge-easy {
+    background-color: #d7eedd;
+    color: #1d6b3a;
+}
+
+.badge-moderate {
+    background-color: #f8e7c4;
+    color: #8a5a00;
+}
+
+.badge-hard {
+    background-color: #f5d5d1;
+    color: #8b2e24;
+}
+
+.stars {
+    color: #d49a1a;
+    letter-spacing: 2px;
+}
+
+/* top of the guide detail page */
+.content-card .guide-author {
+    color: var(--green);
+}
+
+.guide-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.guide-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+/* a light version of the round button for the less important actions */
+.button-light {
+    border: 2px solid var(--forest);
+    background-color: transparent;
+    color: var(--forest);
+}
+
+.button-light:hover {
+    color: var(--paper);
+}
+
+.review-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.review-date {
+    color: var(--green);
+    font-size: 13px;
 }
 
 /* search form on the guide list page */
@@ -94,8 +220,7 @@ li a {
 /* my buttons look like the round buttons from style.css */
 #searchForm button,
 .review-form button,
-.reviews button,
-.edit-guide-button {
+.reviews button {
     display: inline-block;
     min-height: 44px;
     margin-top: 8px;
@@ -112,19 +237,12 @@ li a {
 
 #searchForm button:hover,
 .review-form button:hover,
-.reviews button:hover,
-.edit-guide-button:hover {
+.reviews button:hover {
     background-color: var(--green);
 }
 
 #searchForm button {
     margin-top: 0;
-}
-
-.edit-guide-button {
-    display: inline-flex;
-    align-items: center;
-    margin: 0 0 16px;
 }
 
 .reviews .delete-button {
@@ -153,6 +271,7 @@ li a {
 /* reviews on the guide detail page */
 .rating-summary {
     color: var(--green);
+    font-size: 18px;
     font-weight: bold;
 }
 
@@ -226,6 +345,13 @@ li a {
     flex: 1;
     min-width: 140px;
     margin-bottom: 0;
+    line-height: 1.6;
+}
+
+/* the day name is the first line of the card so i make it bold */
+.weather-days li::first-line {
+    color: var(--forest);
+    font-weight: bold;
 }
 
 .weather-credit {

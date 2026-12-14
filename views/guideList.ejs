@@ -12,6 +12,7 @@
 	<main class="page-main">
 		<section class="content-card">
 			<h1>Hiking guides</h1>
+			<p class="page-intro">Find your next hike, check the weather and read what other hikers think.</p>
 
 			<form id="searchForm">
 				<p class="search-field">
@@ -42,18 +43,18 @@
 					<p>No guides available yet.</p>
 					<a href="/guides/create">Create the first guide</a>
 				<% } else { %>
-					<ul>
+					<ul class="guide-grid">
 						<% guides.forEach(guide => { %>
-							<li>
-								<a href="/guides/<%= guide.id %>"><%= guide.title %></a>
-								<p>
-									Location: <%= guide.location %><br>
-									Difficulty: <%= guide.difficulty %><br>
-									Estimated duration: <%= guide.durationMinutes %> minutes<br>
+							<li class="guide-card">
+								<span class="badge badge-<%= guide.difficulty %>"><%= guide.difficulty %></span>
+								<a class="guide-card-title" href="/guides/<%= guide.id %>"><%= guide.title %></a>
+								<p class="guide-card-info"><%= guide.location %> · <%= guide.durationMinutes %> min</p>
+								<p class="guide-card-rating">
 									<% if (guide.reviewCount === 0) { %>
-										Rating: no reviews yet
+										No reviews yet
 									<% } else { %>
-										Rating: <%= guide.averageRating %> / 5 (<%= guide.reviewCount %> reviews)
+										<span class="stars"><%= "★".repeat(Math.round(guide.averageRating)) + "☆".repeat(5 - Math.round(guide.averageRating)) %></span>
+										<%= guide.averageRating %> (<%= guide.reviewCount %>)
 									<% } %>
 								</p>
 							</li>

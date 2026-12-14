@@ -13,20 +13,24 @@
 		<section class="content-card">
 			<article itemscope itemtype="https://schema.org/CreativeWork">
 				<h1 itemprop="name"><%= guide.title %></h1>
-				<p>
+				<p class="guide-author">
 					By <a href="/user/profile/<%= guide.authorId %>"><span itemprop="author"><%= guide.authorUsername %></span></a>
 					on <time itemprop="dateCreated" datetime="<%= guide.createdAt.toISOString() %>"><%= guide.createdAt.toLocaleDateString() %></time>
 				</p>
-				<% if (guide.authorId === userId) { %>
-					<a class="edit-guide-button" href="/guides/<%= guide.id %>/edit">Edit guide</a>
-				<% } %>
-				<p>
-					Location: <span itemprop="contentLocation"><%= guide.location %></span><br>
-					Difficulty: <%= guide.difficulty %><br>
-					Estimated duration: <%= guide.durationMinutes %> minutes
+
+				<div class="guide-badges">
+					<span class="badge badge-<%= guide.difficulty %>"><%= guide.difficulty %></span>
+					<span class="badge" itemprop="contentLocation"><%= guide.location %></span>
+					<span class="badge"><%= guide.durationMinutes %> min</span>
 					<meta itemprop="timeRequired" content="PT<%= guide.durationMinutes %>M">
-				</p>
-				<button class="button" type="button" id="distanceButton">How far is this hike from me?</button>
+				</div>
+
+				<div class="guide-actions">
+					<button class="button" type="button" id="distanceButton">How far is this hike from me?</button>
+					<% if (guide.authorId === userId) { %>
+						<a class="button button-light" href="/guides/<%= guide.id %>/edit">Edit guide</a>
+					<% } %>
+				</div>
 				<p id="distanceText"></p>
 				<h2>Description</h2>
 				<p class="description" itemprop="description"><%= guide.description %></p>
@@ -42,7 +46,8 @@
 					<p>No reviews yet.</p>
 				<% } else { %>
 					<p class="rating-summary" itemprop="aggregateRating" itemscope itemtype="https://schema.org/AggregateRating">
-						Average rating: <span itemprop="ratingValue"><%= summary.average %></span> / <span itemprop="bestRating">5</span>
+						<span class="stars"><%= "★".repeat(Math.round(summary.average)) + "☆".repeat(5 - Math.round(summary.average)) %></span>
+						<span itemprop="ratingValue"><%= summary.average %></span> / <span itemprop="bestRating">5</span>
 						(<span itemprop="reviewCount"><%= summary.count %></span> reviews)
 					</p>
 				<% } %>
@@ -75,7 +80,11 @@
 			<ul class="reviews">
 				<% reviews.forEach(review => { %>
 					<li>
-						<p><strong><%= review.authorUsername %></strong> · <%= review.rating %> / 5 · <%= review.createdAt.toLocaleDateString() %></p>
+						<p class="review-head">
+							<strong><%= review.authorUsername %></strong>
+							<span class="stars"><%= "★".repeat(review.rating) + "☆".repeat(5 - review.rating) %></span>
+							<span class="review-date"><%= review.createdAt.toLocaleDateString() %></span>
+						</p>
 						<p class="description"><%= review.content %></p>
 
 						<% if (review.authorId === userId) { %>
