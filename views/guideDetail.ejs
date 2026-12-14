@@ -28,6 +28,12 @@
 				</p>
 				<h2>Description</h2>
 				<p class="description" itemprop="description"><%= guide.description %></p>
+				
+				<h2>Weather</h2>
+				<div id="weather" data-location="<%= guide.location %>">
+					<p>Loading the weather...</p>
+				</div>
+				<p class="weather-credit">Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a></p>
 
 				<h2>Reviews</h2>
 				<% if (summary.count === 0) { %>
@@ -114,5 +120,6 @@
 			<a href="/guides">Back to all guides</a>
 		</section>
 	</main>
+	<script src="/js/guide-weather.js"></script>
 </body>
 </html>

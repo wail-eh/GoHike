@@ -205,6 +205,24 @@ li a {
     width: 100%;
 }
 
+/* the weather days are next to each other and go under each other when there is no space */
+.weather-days {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.weather-days li {
+    flex: 1;
+    min-width: 140px;
+    margin-bottom: 0;
+}
+
+.weather-credit {
+    color: var(--green);
+    font-size: 13px;
+}
+
 /* api documentation page */
 .api-table {
     width: 100%;
