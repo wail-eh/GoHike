@@ -1,5 +1,7 @@
-/** Check a GPX file on the server when it is selected. */
-function initializeGpxPicker() {
+/** Check a GPX file on the server and pass its route to the map. 
+ * @param {function} showRoute - callback that receives the route from the server and draws it on the map
+*/
+function initializeGpxPicker(showRoute) {
     const picker = document.getElementById('gpxFile');
     const status = document.getElementById('gpxStatus');
     let pendingRequest;
@@ -12,6 +14,7 @@ function initializeGpxPicker() {
         
         const file = picker.files[0];
         if (!file) {
+            showRoute();
             return;
         }
 
@@ -30,24 +33,35 @@ function initializeGpxPicker() {
             });
 
             let message;
+            let result;
             if (response.status === 413) {
                 message = 'Choose a GPX file that is 10 MB or smaller.';
             } else if (response.ok || response.status === 400) {
-                const result = await response.json();
+                result = await response.json();
                 message = result.error ?? 'GPX file is valid.';
             } else {
                 throw new Error('GPX validation failed.');
             }
 
-            if (!signal.aborted) {
-                status.textContent = message;
+            // only a valid file can replace the route and only if the user is still on this upload
+            if (signal.aborted) {
+                return;
             }
+            if (response.ok) {
+                showRoute(result.route);
+            }
+            status.textContent = message;
         } catch {
             if (!signal.aborted) {
                 status.textContent = 'Could not check the GPX file. Please try again.';
             }
         }
     });
-}
 
-initializeGpxPicker();
+    // the map calls this when the user goes back to editing points
+    return function clearGpxSelection() {
+        pendingRequest.abort();
+        picker.value = '';
+        status.textContent = '';
+    };
+}

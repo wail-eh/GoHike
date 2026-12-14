@@ -4,6 +4,7 @@ function initializeGuideMap() {
     // L is provided by Leaflet, so we check if Leaflet is loaded by checking if L is defined
     if (typeof L === 'undefined') {
         mapElement.textContent = 'The map could not load.';
+        initializeGpxPicker();
         return;
     }
 
@@ -32,6 +33,7 @@ function initializeRoutePoints(map, userId) {
 
     // make clicks be able to go through the route line so users can still add points on it
     const routeLayer = L.geoJSON(null, { interactive: false }).addTo(map);
+    const clearGpxSelection = initializeGpxPicker(showGpxRoute);
 
     let routeTimer;
     let pendingRouteRequest;
@@ -90,10 +92,15 @@ function initializeRoutePoints(map, userId) {
         });
     }
 
+    // a new set of points or a GPX preview makes a pending calculation outdated, so we cancel it
+    function cancelRouteCalculation() {
+        clearTimeout(routeTimer);
+        pendingRouteRequest.abort();
+    }
+
     // first we clear the old line + give edits a moment to finish before sending another request
     function updateRoutePreview() {
-        clearTimeout(routeTimer);
-        pendingRouteRequest?.abort();
+        cancelRouteCalculation();
         routeLayer.clearLayers();
         routeStatus.textContent = '';
 
@@ -103,6 +110,22 @@ function initializeRoutePoints(map, userId) {
 
         routeStatus.textContent = 'Calculating hiking route...';
         routeTimer = setTimeout(calculateRoute, 250);
+    }
+
+    /** Show the imported GPX route on the same layer as calculated routes. */
+    function showGpxRoute(route) {
+        if (!route) {
+            updateRoutePreview();
+            return;
+        }
+
+        cancelRouteCalculation();
+        routeStatus.textContent = '';
+        routeLayer.clearLayers();
+
+        // Leaflet keeps the separate GPX track segments when it draws the GeoJSON
+        routeLayer.addData(route);
+        map.fitBounds(routeLayer.getBounds(), { padding: [20, 20], maxZoom: 15 });
     }
 
     /** Request the path through the current markers and draw it on the map. */
@@ -146,6 +169,7 @@ function initializeRoutePoints(map, userId) {
 
     // keep the draft and preview in sync whenever the points change
     function routePointsChanged() {
+        clearGpxSelection();
         saveDraft();
         updateRoutePreview();
     }
