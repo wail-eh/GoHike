@@ -1,7 +1,19 @@
+/** Format the total distance shown next to the route map. */
+function formatRouteDistance(distanceMeters) {
+    if (distanceMeters < 1000) {
+        return `Distance: ${Math.round(distanceMeters)} m`;
+    }
+    return `Distance: ${(distanceMeters / 1000).toFixed(2)} km`;
+}
+
 /** Initialize the Leaflet map. */
 function initializeGuideMap() {
     const mapElement = document.getElementById('guide-map');
-    const savedRoute = mapElement.dataset.route;
+    const routeData = mapElement.dataset.route;
+    const savedRoute = routeData ? JSON.parse(routeData) : null;
+    if (savedRoute) {
+        document.getElementById('mapRouteStatus').textContent = formatRouteDistance(savedRoute.properties.distanceMeters);
+    }
     // L is provided by Leaflet, so we check if Leaflet is loaded by checking if L is defined
     if (typeof L === 'undefined') {
         mapElement.textContent = 'The map could not load.';
@@ -22,7 +34,7 @@ function initializeGuideMap() {
 
     // the detail page already has a saved route, so draw it and fit the whole route in view
     if (savedRoute) {
-        const routeLayer = L.geoJSON(JSON.parse(savedRoute), { interactive: false }).addTo(map);
+        const routeLayer = L.geoJSON(savedRoute, { interactive: false }).addTo(map);
         map.fitBounds(routeLayer.getBounds(), { padding: [20, 20], maxZoom: 15 });
         return;
     }
@@ -142,7 +154,6 @@ function initializeRoutePoints(map, form) {
         }
 
         cancelRouteCalculation();
-        routeStatus.textContent = '';
         drawRoute(route);
         map.fitBounds(routeLayer.getBounds(), { padding: [20, 20], maxZoom: 15 });
     }
@@ -152,6 +163,7 @@ function initializeRoutePoints(map, form) {
         routeLayer.clearLayers();
         routeLayer.addData(route);
         routeInput.value = JSON.stringify(route);
+        routeStatus.textContent = formatRouteDistance(route.properties.distanceMeters);
         routeError.textContent = '';
     }
 
@@ -186,7 +198,6 @@ function initializeRoutePoints(map, form) {
             }
 
             drawRoute(result.route);
-            routeStatus.textContent = '';
         } catch {
             if (!signal.aborted) {
                 routeStatus.textContent = fallbackMessage;

@@ -24,6 +24,7 @@
 	<p class="description"><%= guide.description %></p>
 	<h2>Route</h2>
 	<div id="guide-map" class="guide-map" data-route="<%= JSON.stringify(guide.route) %>"></div>
+	<p id="mapRouteStatus"></p>
 	<h2>Elevation profile</h2>
 	<div class="elevation-profile">
 		<canvas id="elevation-profile" role="img" aria-label="Elevation in meters by distance in kilometers"></canvas>

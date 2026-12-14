@@ -79,7 +79,7 @@ function initializeElevationProfile() {
     const points = getElevationPoints(geometry);
     const readings = points.filter(point => point.y !== null);
     if (readings.length === 0) {
-        showMessage('No elevation data for this route.');
+        showMessage('Elevation unavailable');
         return;
     }
 
