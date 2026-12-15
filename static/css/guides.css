@@ -1,3 +1,6 @@
+/* guide cards style are in another stylesheet to avoid conflicts */
+@import url("./guide-card.css");
+
 /* extra styles for the guide pages and the api page */
 /* the colors come from style.css so every page uses the same ones */
 
@@ -51,8 +54,6 @@ li a {
     color: var(--green);
 }
 
-/* guide cards style are in another stylesheet to avoid conflicts */
-@import url("./guide-card.css");
 
 /* top of the guide detail page */
 .content-card .guide-author {
