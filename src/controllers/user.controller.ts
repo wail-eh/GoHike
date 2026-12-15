@@ -55,9 +55,13 @@ export class UserController extends BaseController {
                 this.editAccountPost(req, res, error).catch(next);
             })
         });
-
+        
         this.router.get('/profile/:id', requireLogin, (req, res, next) => {
             this.profileGet(req, res).catch(next);
+        });
+
+        this.router.get('/profile/:id/picture', requireLogin, (req, res, next) => {
+            this.profilePictureGet(req, res).catch(next);
         });
 
         this.router.post('/profile/:id/follow', requireLogin, (req, res, next) =>{
@@ -170,8 +174,7 @@ export class UserController extends BaseController {
                 firstName: inputs.get("firstName"),
                 lastName: inputs.get("lastName"),
                 gender: inputs.get("gender") as Gender,
-                birthday: inputs.get("birthday"),
-                profilePictureUrl: null
+                birthday: inputs.get("birthday")
             };
             let user: User;
             try {
@@ -294,10 +297,23 @@ export class UserController extends BaseController {
             email: user.email, 
             followers: followers, 
             following: following,
-            profilePictureUrl: user.profilePictureUrl,
             guides: guides
         });
     }
+
+    private async profilePictureGet(req: express.Request, res: express.Response) {
+        const id  = req.params.id;
+
+        const picture = await new UserModel().findProfilePicture(id);
+        res.set('Cache-Control', 'private, no-store');
+
+        if (picture === null) {
+            res.redirect('/css/defaultpp.webp');
+            return;
+    }
+
+    res.type('image/webp').send(picture);
+}
 
     /** helper for below*/
     private renderEditAccount(res: express.Response, user: User, emailError = '', ProfileError = '') {
@@ -307,7 +323,6 @@ export class UserController extends BaseController {
             lastName: user.lastName,
             gender: user.gender,
             birthday: user.birthday,
-            profilePictureUrl: user.profilePictureUrl,
             email: user.email,
             emailError: emailError,
             ProfileError: ProfileError,
@@ -347,7 +362,6 @@ export class UserController extends BaseController {
 
         const body = req.body ?? {};
         
-        let profilePictureUrl: string | null = null;
         const firstName = readText(body.firstName);
         const lastName = readText(body.lastName);
         const gender = readText(body.gender);
@@ -355,6 +369,8 @@ export class UserController extends BaseController {
         
         const email = readText(body.email);
         const {currentPassword, newPassword, confirmPassword} = body;
+
+        let profilePictureWebp: Buffer | null = null;
         let passwordChange: {oldHash: string, newHash: string } | undefined;
 
         /** password update check */
@@ -421,8 +437,8 @@ export class UserController extends BaseController {
                     this.renderEditAccount(res.status(400), user, '', 'Invalid format, picture should be JPEG, PNG or WebP.');
                     return;
                 }
-                const picture = await image.resize(256,256).webp().toBuffer();
-                profilePictureUrl = 'data:image/webp;base64,' + picture.toString('base64');
+                profilePictureWebp = await image.resize(256,256).webp().toBuffer();
+                
             } catch (error) {
                 console.error('Profile')
                 this.renderEditAccount(res.status(400), user, '', 'Image could not be uploaded. Try another image.');
@@ -438,7 +454,7 @@ export class UserController extends BaseController {
                 lastName: lastName || null,
                 gender: gender || null,
                 birthday: birthday || null,
-                profilePictureUrl: profilePictureUrl},
+                profilePictureWebp: profilePictureWebp},
                 passwordChange
             );
 
@@ -477,7 +493,7 @@ export class UserController extends BaseController {
             return;
         }
 
-        const { id, username, profilePictureUrl } = user;
+        const { id, username } = user;
         const followModel = new FollowModel();
         const followers = await followModel.listFollowers(id);
         const following = await followModel.listFollowing(id);
@@ -487,7 +503,7 @@ export class UserController extends BaseController {
 
         res.render('profileView', {
             username: username,
-            profile: {username, id, profilePictureUrl},
+            profile: {username, id},
             followers: followers,
             following: following,
             isFollower: isFollower,

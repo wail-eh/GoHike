@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS users (
     "lastName" TEXT,
     gender TEXT,
     birthday DATE,
-    "profilePictureUrl" TEXT
+    "profilePictureWebp" BYTEA
 );
 
 
