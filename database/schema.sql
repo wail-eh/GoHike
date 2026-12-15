@@ -21,7 +21,8 @@ CREATE TABLE IF NOT EXISTS guides (
     location TEXT NOT NULL,
     difficulty TEXT NOT NULL,
     "durationMinutes" INTEGER NOT NULL,
-    "createdAt" TIMESTAMP DEFAULT NOW()
+    "createdAt" TIMESTAMP DEFAULT NOW(),
+    route JSONB NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS followers (

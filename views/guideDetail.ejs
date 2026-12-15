@@ -6,6 +6,11 @@
 	<title><%= guide.title %> - GoHike</title>
 	<link rel="stylesheet" href="/css/style.css">
 	<link rel="stylesheet" href="/css/guides.css">
+	<%- include('reuse/guideMapAssets') %>
+	<script defer src="/js/guide-elevation.js"></script>
+	<% if (clearDraftUserId) { %>
+		<script defer src="/js/guide-draft.js" data-clear-draft-user-id="<%= clearDraftUserId %>"></script>
+	<% } %>
 </head>
 <body>
 	<%- include('reuse/navigation') %>
@@ -34,6 +39,16 @@
 				<p id="distanceText"></p>
 				<h2>Description</h2>
 				<p class="description" itemprop="description"><%= guide.description %></p>
+
+				<h2>Route</h2>
+				<div id="guide-map" class="guide-map" data-route="<%= JSON.stringify(guide.route) %>"></div>
+				<p id="mapRouteStatus"></p>
+				<h2>Elevation profile</h2>
+				<div class="elevation-profile">
+					<canvas id="elevation-profile" role="img" aria-label="Elevation in meters by distance in kilometers"></canvas>
+					<output id="elevation-reading" class="elevation-reading" hidden></output>
+				</div>
+				<p id="elevation-profile-message" hidden></p>
 
 				<h2>Weather</h2>
 				<div id="weather" data-location="<%= guide.location %>">

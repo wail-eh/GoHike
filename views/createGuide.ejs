@@ -1,3 +1,4 @@
+<% const isCreate = formAction === '/guides/create'; %>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,6 +7,11 @@
 	<title><%= pageTitle %> - GoHike</title>
 	<link rel="stylesheet" href="/css/style.css">
 	<link rel="stylesheet" href="/css/guides.css">
+	<% if (isCreate) { %>
+		<script defer src="/js/guide-gpx.js"></script>
+		<%- include('reuse/guideMapAssets') %>
+		<script defer src="/js/guide-draft.js"></script>
+	<% } %>
 </head>
 <body>
 	<%- include('reuse/navigation') %>
@@ -14,7 +20,8 @@
 			<h1><%= pageTitle %></h1>
 			<p class="required-note">Fields marked with * are mandatory</p>
 
-			<form class="auth-form" action="<%= formAction %>" method="POST">
+			<form class="auth-form" action="<%= formAction %>" method="POST"
+				<% if (isCreate) { %>id="create-guide-form" data-draft-user-id="<%= draftUserId %>" data-restore-details-draft="<%= errors.size === 0 %>"<% } %>>
 				<div class="form-field">
 					<label for="title">Title *</label>
 					<input type="text" name="title" id="title" required maxlength="100" value="<%= inputs.get('title') %>" aria-invalid="<%= errors.has('titleError') %>">
@@ -50,7 +57,25 @@
 					<p class="field-error"><%= errors.get("durationMinutesError") %></p>
 				</div>
 
+				<% if (isCreate) { %>
+					<div class="form-field">
+						<h2>Route *</h2>
+						<input type="hidden" name="route" value="<%= inputs.get('route') ?? '' %>">
+						<p>You can add a route by either clicking on the map to add waypoints or by uploading a GPX file.</p>
+						<div id="guide-map" class="guide-map"></div>
+						<div id="mapRouteStatus" role="status"></div>
+						<p><button type="button" id="clear-route-points" class="button button-light route-point-action" disabled>Clear points</button></p>
+						<label for="gpxFile">Upload GPX file</label>
+						<input type="file" id="gpxFile" accept=".gpx">
+						<div id="gpxStatus" role="status"></div>
+						<p id="routeError" class="field-error" role="alert"><%= errors.get('routeError') %></p>
+					</div>
+				<% } %>
+
 				<button class="button" type="submit"><%= buttonText %></button>
+				<% if (isCreate) { %>
+					<button class="button button-light" type="button" id="discard-guide-draft">Discard draft</button>
+				<% } %>
 			</form>
 		</section>
 	</main>
