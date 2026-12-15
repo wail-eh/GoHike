@@ -129,9 +129,9 @@
 }
 
 /* sepecific to editAccount form */
-
-#passwordEditError,
-#emailError {
+#profileError,
+#emailError,
+#passwordEditError {
     color: red;
 }
 /* stack the profile and activity panels on narrow screens */

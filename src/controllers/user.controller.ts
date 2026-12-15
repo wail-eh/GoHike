@@ -373,7 +373,7 @@ export class UserController extends BaseController {
             }
 
             if (!user.passwordHash || !(await argon2.verify(user.passwordHash, currentPassword))) {
-                res.locals.passwordError = "The password you filled in current password does not match your actual password";
+                res.locals.passwordError = "The password you filled in 'current password' does not match your actual password";
                 this.renderEditAccount(res.status(403), user);
                 return;
             }
@@ -392,7 +392,7 @@ export class UserController extends BaseController {
 
         //no chanegs made, no db query
         if (!email && !firstName && !lastName && !gender && !birthday && !req.file && !passwordChange) {
-            res.status(400).send('No changes made.');
+            this.renderEditAccount(res.status(400), user, "", "No change were made, thus no updates have been made");
             return;
         }
 
