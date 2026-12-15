@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Guides - GoHike</title>
+	<link rel="stylesheet" href="/css/style.css">
+	<link rel="stylesheet" href="/css/guides.css">
+</head>
+<body>
+	<%- include('reuse/navigation') %>
+	<main class="page-main">
+		<section class="content-card">
+			<h1>Hiking guides</h1>
+			<p class="page-intro">Find your next hike, check the weather and read what other hikers think.</p>
+
+			<form id="searchForm">
+				<p class="search-field">
+					<label for="searchText">Search</label>
+					<input type="text" id="searchText" name="text" maxlength="100" placeholder="Title, description or location">
+				</p>
+
+				<p class="search-field">
+					<label for="searchDifficulty">Difficulty</label>
+					<select id="searchDifficulty" name="difficulty">
+						<option value="">Any difficulty</option>
+						<option value="easy">Easy</option>
+						<option value="moderate">Moderate</option>
+						<option value="hard">Hard</option>
+					</select>
+				</p>
+
+				<p class="search-field">
+					<label for="searchMaxDuration">Max duration (minutes)</label>
+					<input type="number" id="searchMaxDuration" name="maxDuration" min="1" step="1">
+				</p>
+
+				<button type="submit">Search</button>
+			</form>
+
+			<div id="results">
+				<% if (guides.length === 0) { %>
+					<p>No guides available yet.</p>
+					<a href="/guides/create">Create the first guide</a>
+				<% } else { %>
+					<ul class="guide-grid">
+						<% guides.forEach(guide => { %>
+							<%- include('reuse/guideCard', { guide }) %>
+						<% }) %>
+					</ul>
+				<% } %>
+			</div>
+		</section>
+	</main>
+	<script src="/js/guide-search.js"></script>
+</body>
+</html>

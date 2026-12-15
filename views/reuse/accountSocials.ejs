@@ -1,0 +1,26 @@
+<%# helper that makes the follower and following buttons on a profile clickable %>
+<%# clicking pops a window of all users that follow the target and all the users the target follows %>
+<div class="account-socials">
+    <% for (const { action, label, entries, emptyMessage } of [
+        { action: 'followers', label: 'Followers', entries: followers, emptyMessage: 'No followers yet.' },
+        { action: 'following', label: 'Following', entries: following, emptyMessage: followingEmptyMessage }
+    ]) { %>
+        <% const isEmpty = entries.length === 0; %>
+
+        <button type="button" 
+            data-connection-dialog="<%= action %>-dialog"
+            data-list-url="/user/profile/<%= profileId %>/<%= action %>">
+            <%= label %> <span id="<%= action %>-count"><%= entries.length %></span>
+        </button>
+
+        <dialog id="<%= action %>-dialog" aria-labelledby="<%= action %>-title">
+            <h2 id="<%= action %>-title"><%= label %></h2>
+            <ul id="<%= action %>-list" tabindex="0" aria-label="<%= label %>" hidden></ul>
+            <p role="status" data-empty-message="<%= emptyMessage %>"></p>
+
+            <form method="dialog">
+                <button type="submit">Close</button>
+            </form>
+        </dialog>
+    <% } %>
+</div>

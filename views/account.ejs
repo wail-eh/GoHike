@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My account - GoHike</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/account.css">
+    <link rel="stylesheet" href="/css/guide-card.css">
+    <script type="module" src="/js/account.js"></script>
+</head>
+<body>
+    <%- include('reuse/navigation') %>
+    <main class="page-main">
+        <div class="content-card account-layout">
+            <section class="account-details">
+                <h1>My account</h1>
+
+                <dl>
+                    <div class="account-username">
+                        <dt></dt> <%# username %>
+                        <dd><%= username %></dd>
+                    </div>
+                    <div>
+                        <dt></dt> 
+                        <dd><%= email %></dd>
+                    </div>
+                    <div>
+                        <dt></dt> <%# full name %>
+                        <dd><%= firstName %> <%= lastName %></dd>
+                    </div>
+                    <div>
+                        <dt></dt>
+                        <dd><%= gender %></dd>
+                    </div>
+                </dl>
+
+                <dl>
+                    <div>
+                        <dt></dt> <%# custom/default profile picture %>
+                        <dd><img class="profile-picture" 
+                        src="/user/profile/<%= id %>/picture"
+                        alt=""></dd>
+                    </div>
+
+                    <%- include('reuse/accountSocials', {
+                        profileId: id, followers, following, followingEmptyMessage: 'You are not following anyone yet.'
+                    }) %>
+
+                </dl>
+            </section>
+            
+            <%- include('reuse/accountActivity', {
+                 trailsLabel: "Your trails" ,
+                 guides
+            }) %>
+
+            <div class="card-footer">
+                    <a class="button" href="/user/account/edit">Edit account</a>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

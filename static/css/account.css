@@ -1,0 +1,220 @@
+.account-details .account-username dd{
+    font-size: 1.25rem;
+    font-weight: bold;
+    margin: 0;
+}
+
+.account-details {
+    display: flex;
+    flex-direction: column;
+    gap: 0px;
+    margin: 28px 0 0;
+}
+
+.account-details dt {
+    color: var(--green);
+    font-size: 14px;
+    font-weight: bold;
+}
+
+/* long email wrap inside the card */
+.account-details dd {
+    margin: 4px 0 0;
+    overflow-wrap: anywhere;
+}
+
+.account-details .social {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding-top: 6px;
+}
+
+/* profile pic*/
+.profile-picture  {
+    width: 8rem;
+    height: 8rem;
+    border-radius: 50%;
+    object-fit: cover;
+}
+#pic-button-gap {
+    margin-bottom: 0;
+
+}
+/* socials */
+
+#follow-button {
+    min-width: 8rem;
+    transition: background-color 150ms ease;
+}
+
+.account-socials {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: fit-content;
+    gap: 8px;
+}
+
+.account-socials > button {
+    min-height: 14px;
+    padding: 4px 14px;
+    border: 0;  
+    border-radius: 999px;
+    background-color: var(--forest);
+    color: var(--paper);
+    font: inherit;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.account-socials > button:hover {
+    background-color: var(--green);
+}
+
+.account-details .social dt {
+    font-size: 1rem;
+    font-weight: bold;
+}
+.account-details .social dd {
+    margin: 0;
+}
+/** follow -ing/-ers pop up styling*/
+
+.account-socials dialog ul {
+    min-width: 15rem;
+    max-height: 16rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--green);
+    border-radius: 10px;
+    background-color: var(--paper);
+    overflow-y: auto;
+}
+
+.account-socials dialog li + li {
+    border-top: 1px solid #00b71f81;
+}
+
+.account-socials dialog li a {
+    display: block;
+    padding: 10px 14px;
+    color: var(--forest);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.account-socials dialog li a:hover,
+.account-socials dialog li a:focus-visible {
+    outline: 2px solid var(--forest);
+    border-radius: 10px;
+}
+
+.account-socials dialog form[method="dialog"] > button {
+    min-height: 40px;
+    padding: 8px 18px;
+    border: 0;
+    border-radius: 999px;
+    background-color: var(--forest);
+    color: var(--paper);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.account-socials dialog form[method="dialog"] > button:hover {
+    background-color: var(--green);
+}
+
+/* sepecific to editAccount form */
+#profileError,
+#emailError,
+#passwordEditError {
+    color: red;
+}
+/* stack the profile and activity panels on narrow screens */
+.account-layout {
+    display: grid;
+    gap: 32px;
+    align-items: start;
+}
+
+.account-layout .card-footer {
+    text-align: left;
+}
+
+/* let the activity column shrink when space is tight */
+.account-activity {
+    min-width: 0;
+}
+
+/* let the tab buttons wrap when they do not fit in one row */
+.account-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 8px;
+}
+
+.account-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 8px 10px;
+    border: 1px solid var(--green);
+    border-top-width: 3px;
+    border-radius: 8px 8px 3px 3px;
+    background-color: var(--paper);
+    color: var(--ink);
+    cursor: pointer;
+}
+
+.account-tab:hover {
+    background-color: var(--green);
+    color: var(--paper);
+}
+
+/* use the same colors as the main buttons for the selected tab */
+.account-tab[aria-selected="true"] {
+    border-color: var(--forest);
+    background-color: var(--forest);
+    color: var(--paper);
+}
+
+.account-tab-count {
+    min-width: 20px;
+    padding: 2px 5px;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    font-size: 13px;
+    text-align: center;
+}
+
+.account-tab-panel {
+    min-height: 160px;
+    padding: 24px;
+    border: 1px solid var(--green);
+    border-radius: 10px;
+    color: var(--green);
+}
+
+/* show the outline when navigating with the keyboard */
+.account-tab:focus-visible,
+.account-tab-panel:focus-visible {
+    outline: 2px solid var(--forest);
+    outline-offset: 2px;
+}
+
+
+/* place the profile beside the activity panels on wider screens */
+@media (min-width: 50rem) {
+    .account-layout {
+        grid-template-columns: minmax(12rem, 1fr) minmax(0, 2.5fr);
+        gap: 24px;
+    }
+}
+
+

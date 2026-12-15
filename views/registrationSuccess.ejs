@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Registration successful - GoHike</title>
+	<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+	<%- include('reuse/navigation') %>
+	<main class="auth-main">
+		<section class="auth-card confirmation">
+			<p class="brand-name">GoHike</p>
+			<h1>Account created</h1>
+			<p>Welcome, <%= firstName || username %>! Your account has been created!</p>
+			<a class="button button-full" href="/user/login">Continue to log in</a>
+		</section>
+	</main>
+</body>
+</html>

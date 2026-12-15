@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Edit Account - GoHike</title>
+	<link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/account.css">
+</head>
+
+<body>  
+    <%- include('reuse/navigation') %>
+    <main class="page-main">
+        
+        <section class="content-card">
+            <h1>Edit Account</h1>
+			<form class="auth-form account-edit-form" 
+                action="/user/account/edit" 
+                method="POST"
+                enctype="multipart/form-data">
+
+                
+                <p class="field-error" id="profileError" aria-live="polite"><%= ProfileError %></p>
+                
+                <div class="form-field">
+                    <label for="profilePicture">Change your profile picture</label>
+                    <input type="file" id="profilePicture" name="profilePicture"
+                    accept="image/jpeg,image/png,image/webp"
+                    aria-describedby="pictureHint">
+                    <small id="pictureHint">JPEG, PNG, WebP up to 5MB.</small>
+                </div>        
+
+                <div class ="form-field"> <%# unmutable username %>
+                    <label for="username">Username</label>
+					<input type="text" id="username" name="username" value="<%= username %>" readonly>
+                </div>
+
+                <div class ="form-field"> <%# mutable first name %>
+                    <label for="firstName">First Name</label>
+					<input type="text" id="firstName" name="firstName" 
+					placeholder="<%= firstName %>">  
+                </div>
+
+                <div class ="form-field"> <%# mutable last name %>
+                    <label for="lastName">Last Name</label>
+					<input type="text" id="lastName" name="lastName" 
+					placeholder="<%= lastName %>">
+                </div>
+                
+                <div class ="form-field" > <%# mutable gender %>
+                    <label for="gender">Gender</label>
+					<select id="gender" name="gender">
+                        <option value=""><%= gender ? 'Current: ' + gender : 'Select gender' %></option>
+						<option value="male">Male</option>
+						<option value="female">Female</option>
+						<option value="unspecified">Unspecified</option>
+                    </select>
+                </div>
+
+                <div class ="form-field"> <%# mutable birthday %>
+                    <label for="birthday">Birthday</label>
+					<input type="date" id="birthday" name="birthday"
+                    aria-describedby="birthdayHint">
+                    <small id="birthdayHint">Current birthday: <%= birthday?.toDateString() ?? 'Not set' %></small>
+                </div>
+                
+
+
+                <h2>Change password</h2>
+                <p>Leave these fields blank to keep your current password.</p>
+                <p class="field-error" id="emailError" role="alert"><%= emailError %></p>
+
+                <div class ="form-field"> <%# mutable email %>
+                    <label for="email">Email</label>
+					<input type="email" id="email" name="email" 
+					placeholder="<%= email %>" value=""
+					aria-invalid="<%= Boolean(emailError) %>" aria-describedby="emailError">
+                    
+                </div>
+      
+                <p class="field-error" id="passwordEditError" aria-live="polite"><%= passwordError %></p>
+
+                <div class="form-field">
+                    <label for="currentPassword">Current password</label>
+                    <input type="password" id="currentPassword" name="currentPassword" 
+                    aria-invalid="<%= Boolean(passwordError) %>" aria-describedby="passwordEditError">
+                </div>
+
+                <div class="form-field">
+                    <label for="newPassword">New password</label>
+                    <input type="password" id="newPassword" name="newPassword"
+                        autocomplete="new-password" minlength="8" maxlength="128">
+                </div>
+
+                <div class="form-field">
+                    <label for="confirmPassword">Confirm new password</label>
+                    <input type="password" id="confirmPassword" name="confirmPassword"
+                        autocomplete="new-password" minlength="8" maxlength="128">
+                </div>
+
+				<div class="account-edit-actions"> <%# cancel or post changes %>
+					<a class="button" href="/user/account">Cancel Modifications</a>
+					<button class="button" type="submit">Confirm Modifications</button>
+				</div>
+			</form>
+        </section>
+    </main>
+</body>
+</html>
