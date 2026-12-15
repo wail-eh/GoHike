@@ -5,6 +5,7 @@ import { BaseController } from './base.controller';
 import { requireLogin } from '../middleware/requireLogin';
 import { requireGuest } from '../middleware/requireGuest';
 import { FollowModel } from '../models/follow.model';
+import { PlannedHikeModel } from '../models/plannedHike.model';
 import { DatabaseError } from 'pg';
 import multer = require('multer');
 const sharp = require('sharp');
@@ -284,6 +285,7 @@ export class UserController extends BaseController {
         const followers = await followModel.listFollowers(user.id);
         const following = await followModel.listFollowing(user.id);
         const guides = await new GuideModel().findAll(user.id);
+        const plannedTrails = await new PlannedHikeModel().plannedByUser(user.id);
 
         res.render('account', {
             id: user.id,
@@ -295,7 +297,8 @@ export class UserController extends BaseController {
             followers: followers, 
             following: following,
             profilePictureUrl: user.profilePictureUrl,
-            guides: guides
+            guides: guides,
+            plannedTrails: plannedTrails
         });
     }
 

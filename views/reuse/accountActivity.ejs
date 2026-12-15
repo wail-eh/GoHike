@@ -5,7 +5,7 @@
                     const activityTabs = [
                         { id: 'trails', label: trailsLabel, count: guides.length, emptyMessage: 'No trails yet.' },
                         { id: 'lists', label: 'Lists', count: 0, emptyMessage: 'No lists yet.' },
-                        { id: 'planned-trails', label: 'Planned trails', count: 0, emptyMessage: 'No planned trails yet.' },
+                        { id: 'planned-trails', label: 'Planned trails', guides: plannedTrails, count: plannedTrails.length, emptyMessage: 'No planned trails yet.' },
                         { id: 'statistics', label: 'Statistics', emptyMessage: 'No hiking statistics yet.' },
                     ];
                 %> 
@@ -42,6 +42,16 @@
                             <ul class="guide-grid">
                                 <% guides.forEach(guide => { %>
                                     <%- include('guideCard', {guide}) %>
+                                <% }); %>
+                            </ul>
+                        <% } else { %>
+                            <p><%= tab.emptyMessage %></p>
+                        <% } %>
+                        
+                        <% if (tab.guides?.length) { %>
+                            <ul class="guide-grid">
+                                <% tab.guides.forEach(guide => { %>
+                                    <%- include('guideCard', { guide }) %>
                                 <% }); %>
                             </ul>
                         <% } else { %>

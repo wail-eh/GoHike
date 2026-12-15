@@ -35,6 +35,16 @@
 					<% if (guide.authorId === userId) { %>
 						<a class="button button-light" href="/guides/<%= guide.id %>/edit">Edit guide</a>
 					<% } %>
+					
+					<% if (!loggedIn) { %>
+						<p><a href="/user/login">Log in to plan this hike</a></p>
+					<% } else if (isPlanned) { %>
+						<p><a href="/user/account#tab-planned-trails">Saved to Planned Trails</a></p>
+					<% } else { %>
+						<form action="/guides/<%= guide.id %>/plan" method="post">
+							<button class="button" type="submit">Plan hike</button>
+						</form>
+					<% } %>
 				</div>
 				<p id="distanceText"></p>
 				<h2>Description</h2>

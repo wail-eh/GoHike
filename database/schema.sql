@@ -52,3 +52,12 @@ CREATE TABLE IF NOT EXISTS review_replies (
     content TEXT NOT NULL,
     "createdAt" TIMESTAMP DEFAULT NOW()
 );
+
+
+
+CREATE TABLE IF NOT EXISTS planned_hikes (
+    "userId" UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    "guideId" UUID NOT NULL REFERENCES guides(id) ON DELETE CASCADE,
+    "plannedAt" TIMESTAMP DEFAULT NOW,
+    PRIMARY KEY ("userId", "guideId")
+)

@@ -1,5 +1,5 @@
 import * as express from 'express';
-import { Guide, GuideModel, ReviewModel } from '../models';
+import { Guide, PlannedHikeModel, GuideModel, ReviewModel } from '../models';
 import { BaseController } from './base.controller';
 import { requireLogin } from '../middleware/requireLogin';
 import { InvalidGpxError, parseGpx } from '../routes/gpx';
@@ -64,6 +64,10 @@ export class GuideController extends BaseController {
         });
         this.router.post("/:id/reviews/:reviewId/replies", requireLogin, parseForm, (req, res, next) => {
             this.addReply(req, res).catch(next);
+        });
+
+        this.router.post("/:id/plan", requireLogin, (req, res, next) => {
+            this.plan(req, res).catch(next);
         });
     }
 
@@ -441,6 +445,7 @@ export class GuideController extends BaseController {
         const reviews = await reviewModel.findByGuide(guide.id);
         const summary = await reviewModel.getSummary(guide.id);
         const userId = req.session.userId;
+        const isPlanned = userId ? await new PlannedHikeModel().isPlanned(userId, guide.id) : false;
 
         let alreadyReviewed = false;
         if (userId) {
@@ -471,12 +476,27 @@ export class GuideController extends BaseController {
             editOpen,
             reviewErrors: errors,
             reviewInputs: inputs,
-            clearDraftUserId
+            clearDraftUserId,
+            isPlanned
         });
     }
 
     // checks if a text is filled in and not only spaces
     private _isGiven(param: string): boolean {
         return typeof param === "string" && param.trim().length > 0;
+    }
+
+    async plan(req: express.Request, res: express.Response) {
+        const guide = await new GuideModel().findById(req.params.id);
+
+        if (!guide) {
+            res.status(404).render("GuideNotFound");
+            return;
+        }
+
+        await new PlannedHikeModel().plan(req.session.userId!, guide.id)
+        res.redirect(303, `/guide/${guide.id}`);
+
+
     }
 }

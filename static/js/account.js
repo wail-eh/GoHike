@@ -7,6 +7,10 @@ function selectTab(selectedTab) {
         tab.setAttribute('aria-selected', String(isSelected));
         document.getElementById(tab.getAttribute('aria-controls')).hidden = !isSelected;
     }
+    if (window.location.hash === '#tab-planned-trails') {
+        const plannedTab = document.getElementById('tab-planned-trails');
+        if (plannedTab) selectTab(plannedTab);
+}
 }
 
 for (const tab of tabs) {
