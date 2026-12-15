@@ -47,10 +47,11 @@ button, input {
 }
 
 /* the header stays at the top when you scroll and has a thin line under it */
+/* z-index is higher than the leaflet map (1000) so the map goes under the header */
 .site-header {
     position: sticky;
     top: 0;
-    z-index: 10;
+    z-index: 1100;
     background-color: white;
     border-bottom: 1px solid #dcdcd4;
 }
