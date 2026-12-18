@@ -295,6 +295,11 @@ li a {
     display: none;
 }
 
+.share-links a {
+    margin-left: 12px;
+    font-weight: bold;
+}
+
 /* the weather days are next to each other and go under each other when there is no space */
 .weather-days {
     display: flex;
