@@ -36,7 +36,7 @@ export class UserModel {
         const result = await pool.query<User>(
             `INSERT INTO users
                 (id, username, email, "passwordHash", "firstName", "lastName", gender, birthday)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
              RETURNING ${accountColumns}`,
              // query() needs the parameter values as an array
             [crypto.randomUUID(), // generate a UUID for the user
