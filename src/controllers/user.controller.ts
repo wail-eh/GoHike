@@ -301,6 +301,7 @@ export class UserController extends BaseController {
         });
     }
 
+    /** retrieves the user's profile picture if it exists; else gives the default one */
     private async profilePictureGet(req: express.Request, res: express.Response) {
         const id  = req.params.id;
 
@@ -315,7 +316,7 @@ export class UserController extends BaseController {
     res.type('image/webp').send(picture);
 }
 
-    /** helper for below*/
+    /** helper for the functions below*/
     private renderEditAccount(res: express.Response, user: User, emailError = '', ProfileError = '') {
         res.render('editAccount', {
             username: user.username, 
@@ -373,7 +374,7 @@ export class UserController extends BaseController {
         let profilePictureWebp: Buffer | null = null;
         let passwordChange: {oldHash: string, newHash: string } | undefined;
 
-        /** password update check */
+        // password update check
 
         if (currentPassword || newPassword || confirmPassword) {
             if (!currentPassword || !newPassword || !confirmPassword||
@@ -398,7 +399,7 @@ export class UserController extends BaseController {
                 this.renderEditAccount(res.status(403), user);
                 return;
             }
-            /** if no errors, password gets changed */
+            // if no errors, password gets changed 
             passwordChange = {
                 oldHash: user.passwordHash,
                 newHash: await argon2.hash(newPassword)
@@ -427,7 +428,7 @@ export class UserController extends BaseController {
 
         
 
-        /* requests (image) file; no file, skips and go to next try*/
+        // requests (image) file; no file, skips and go to next try
         if (req.file) {
             try {
                 const image = sharp(req.file.buffer, {limitInputPixels: 40_000_000});
@@ -477,6 +478,7 @@ export class UserController extends BaseController {
         res.redirect(303, '/user/account');
     }
 
+    /** Get the profile page that a user requests when visiting another user's profile page  */
     async profileGet(req: express.Request, res: express.Response) {
         const profileId = req.params.id;
         const user = await new UserModel().findById(profileId);
@@ -487,7 +489,7 @@ export class UserController extends BaseController {
             return;
         }
 
-        /** user shouldnt try to look at his own profileView */
+        // user shouldnt try to look at his own profileView
         if (user.id === viewerId) {
             res.redirect(303, '/user/account');
             return;
@@ -512,6 +514,7 @@ export class UserController extends BaseController {
         
     }
 
+    /** Used when a visiting user send a follow post request, respond with a json to not have them reload the page */
     async profileFollowPost(req: express.Request, res: express.Response) {
         const followerId = req.session.userId!;
         const action = req.body?.action;
@@ -534,7 +537,7 @@ export class UserController extends BaseController {
         }
 
         const followModel = new FollowModel();
-        const setFollow = action === 'follow'; /** might need revision */
+        const setFollow = action === 'follow';
 
         await followModel.setFollowing(followerId, targetUser.id, setFollow);
 
@@ -542,6 +545,7 @@ export class UserController extends BaseController {
         res.json({ isFollower: setFollow, followers });
     }
 
+    /** triggered by clicking on the follow-er/-ing counters; will retrieve the respective asked lists from the db  */
     private async profileConnectionsGet( req: express.Request, res: express.Response, kind: 'followers' | 'following') {
         const followerId = req.params.id;
         const followModel = new FollowModel();

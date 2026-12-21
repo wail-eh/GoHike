@@ -22,7 +22,7 @@
                         <dd><%= username %></dd>
                     </div>
                     <div>
-                        <dt></dt> 
+                        <dt></dt> <%# email %>
                         <dd><%= email %></dd>
                     </div>
                     <div>
@@ -30,7 +30,7 @@
                         <dd><%= firstName %> <%= lastName %></dd>
                     </div>
                     <div>
-                        <dt></dt>
+                        <dt></dt> <%# gender %>
                         <dd><%= gender %></dd>
                     </div>
                 </dl>
@@ -42,7 +42,7 @@
                         src="/user/profile/<%= id %>/picture"
                         alt=""></dd>
                     </div>
-
+                    
                     <%- include('reuse/accountSocials', {
                         profileId: id, followers, following, followingEmptyMessage: 'You are not following anyone yet.'
                     }) %>
@@ -55,7 +55,7 @@
                  guides
             }) %>
 
-            <div class="card-footer">
+            <div class="card-footer"> <%# edit button %>
                     <a class="button" href="/user/account/edit">Edit account</a>
             </div>
         </div>
