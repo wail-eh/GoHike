@@ -50,7 +50,7 @@ export class UserModel {
         );
         return result.rows[0];
     }
-    // Update the profile information of an account. Throws EmailAlreadyInUseError if the new email is already in use by another account.
+    /**  Update the profile information of an account. Blanc fields are kept unchanged. */
     async updateUser(id: string, changes: { 
         email?: string | null,
         firstName?: string | null,
@@ -113,7 +113,7 @@ export class UserModel {
     }
 
     
-
+/** Find the profile picture associated with the user with following id. */
     async findProfilePicture(id: string): Promise<Buffer | null> {
         const result = await pool.query<{ profilePictureWebp: Buffer | null }>(
             `SELECT "profilePictureWebp" 

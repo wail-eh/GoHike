@@ -2,7 +2,7 @@ import pool from '../database';
 
 export class FollowModel {
 
-    /** list of users that follows target user */
+    /** list of users that follows the target user */
     async listFollowers(userId: string) {
         const result = await pool.query(
             `SELECT users.id, users.username
@@ -30,7 +30,7 @@ export class FollowModel {
         return result.rows;
     }
 
-    /** predicate that checks if follower user, follows, following user */
+    /** predicate that checks if the follower user, follows or not , the other user */
     async isFollower(followerId: string, followingId: string): Promise<boolean> {
         const result = await pool.query(
             `SELECT 1 
@@ -42,9 +42,9 @@ export class FollowModel {
         
     }
 
-    /**set and unset follower relation in function of 'follow' boolean */
+    /**set and unset follower relation in function of the 'follow' boolean */
     async setFollowing(followerId: string, followingId: string, follow: boolean){
-            /** if following, insert into table, if not, delete following relation from table */
+            /** if not yet following, insert into table; else, delete following relation from table */
             await pool.query(
                 follow
                 ? 
