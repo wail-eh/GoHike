@@ -9,12 +9,13 @@ import { DatabaseError } from 'pg';
 import multer = require('multer');
 const sharp = require('sharp');
 
-/*Parse for to get picture and check for size and format*/ 
+/** Parse for to get picture and check for size and format*/ 
 const parseAccountEditForm = multer({
     storage: multer.memoryStorage(),
     limits: {fileSize: 5 * (2**20), files: 1, fields: 9}
 }).single('profilePicture');
 
+/** db error code for uniqueness violation */
 function isUniqueViolationError(error: unknown, constraint: string): boolean {
     return error instanceof DatabaseError 
     && error.code === '23505' 
@@ -107,11 +108,11 @@ export class UserController extends BaseController {
         // Password is mandatory: check if it was given and if they match
 		const password: string = req.body.password;
 		const password2: string = req.body.password2;
-        if (!this._isGiven(password)) {
-			errors.set("passwordError", "Please enter a password.");
+        if (!this._isValidPassword(password)) {
+			errors.set("passwordError", "Your password must at least contain: 1 lowercase character, 1 uppercase character, 1 number and 1 symbol");
 		}
-		if (!this._isGiven(password2)) {
-			errors.set("password2Error", "Please enter your password again.");
+        if (!this._isValidPassword(password2)) {
+			errors.set("password2Error", "Your confirmation password must at least contain: 1 lowercase character, 1 uppercase character, 1 number and 1 symbol");
 		}
 		if (password !== password2) {
 			errors.set("password2Error", "Your passwords do not match!");
@@ -301,6 +302,7 @@ export class UserController extends BaseController {
         });
     }
 
+    /** retrieves the user's profile picture if it exists; else gives the default one */
     private async profilePictureGet(req: express.Request, res: express.Response) {
         const id  = req.params.id;
 
@@ -315,7 +317,7 @@ export class UserController extends BaseController {
     res.type('image/webp').send(picture);
 }
 
-    /** helper for below*/
+    /** helper for the functions below*/
     private renderEditAccount(res: express.Response, user: User, emailError = '', ProfileError = '') {
         res.render('editAccount', {
             username: user.username, 
@@ -373,17 +375,18 @@ export class UserController extends BaseController {
         let profilePictureWebp: Buffer | null = null;
         let passwordChange: {oldHash: string, newHash: string } | undefined;
 
-        /** password update check */
+        // password form/regex check, create new hash if no error
 
         if (currentPassword || newPassword || confirmPassword) {
-            if (!currentPassword || !newPassword || !confirmPassword||
-                typeof currentPassword !== 'string' ||
-                typeof newPassword !== 'string' ||
-                typeof confirmPassword !== 'string' ||
-                newPassword.length < 8 ||
-                confirmPassword.length < 8 
-            ) {
-                res.locals.passwordError = 'Enter your current password and new password with 8 or more characters.'
+            
+            if (typeof newPassword !== 'string' || !this._isValidPassword(newPassword)) {
+                res.locals.passwordError = 'Your password must be at least 8 characters long and contain: 1 lowercase character, 1 uppercase character, 1 number and 1 symbol';
+                this.renderEditAccount(res.status(400), user);
+                return;
+            }
+
+            if (newPassword !== confirmPassword) {
+                res.locals.passwordError = "new passwords missmatch";
                 this.renderEditAccount(res.status(400), user);
                 return;
             }
@@ -393,15 +396,11 @@ export class UserController extends BaseController {
                 this.renderEditAccount(res.status(403), user);
                 return;
             }
-            if (newPassword !== confirmPassword) {
-                res.locals.passwordError = "new password missmatch with confirmation password"
-                this.renderEditAccount(res.status(403), user);
-                return;
-            }
-            /** if no errors, password gets changed */
+            
+            // if no errors, password gets changed 
             passwordChange = {
                 oldHash: user.passwordHash,
-                newHash: await argon2.hash(newPassword)
+                newHash: await argon2.hash(newPassword) 
             }
         }
 
@@ -427,7 +426,7 @@ export class UserController extends BaseController {
 
         
 
-        /* requests (image) file; no file, skips and go to next try*/
+        // requests (image) file; no file, skips and go to next try
         if (req.file) {
             try {
                 const image = sharp(req.file.buffer, {limitInputPixels: 40_000_000});
@@ -477,6 +476,7 @@ export class UserController extends BaseController {
         res.redirect(303, '/user/account');
     }
 
+    /** Get the profile page that a user requests when visiting another user's profile page  */
     async profileGet(req: express.Request, res: express.Response) {
         const profileId = req.params.id;
         const user = await new UserModel().findById(profileId);
@@ -487,7 +487,7 @@ export class UserController extends BaseController {
             return;
         }
 
-        /** user shouldnt try to look at his own profileView */
+        // user shouldnt try to look at his own profileView
         if (user.id === viewerId) {
             res.redirect(303, '/user/account');
             return;
@@ -512,6 +512,7 @@ export class UserController extends BaseController {
         
     }
 
+    /** Used when a visiting user send a follow post request, respond with a json to not have them reload the page */
     async profileFollowPost(req: express.Request, res: express.Response) {
         const followerId = req.session.userId!;
         const action = req.body?.action;
@@ -534,7 +535,7 @@ export class UserController extends BaseController {
         }
 
         const followModel = new FollowModel();
-        const setFollow = action === 'follow'; /** might need revision */
+        const setFollow = action === 'follow';
 
         await followModel.setFollowing(followerId, targetUser.id, setFollow);
 
@@ -542,6 +543,7 @@ export class UserController extends BaseController {
         res.json({ isFollower: setFollow, followers });
     }
 
+    /** triggered by clicking on the follow-er/-ing counters; will retrieve the respective asked lists from the db  */
     private async profileConnectionsGet( req: express.Request, res: express.Response, kind: 'followers' | 'following') {
         const followerId = req.params.id;
         const followModel = new FollowModel();
@@ -553,6 +555,16 @@ export class UserController extends BaseController {
         res.json(users);
     }    
 
+
+
+
+
+    /** force password to contain 1 lowercase char, 1 uppercase char, 1 number,  1 symbol */
+    private _isValidPassword(password: string) : boolean {
+        const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[\p{P}\p{S}]).{8,128}$/u;
+        return passwordRegex.test(password);
+    }
+     
         /**
          * Check if a string is actually provided
          * 

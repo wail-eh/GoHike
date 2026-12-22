@@ -30,12 +30,22 @@
 					</div>
 					<div class="form-field">
 						<label for="password">Password *</label>
-						<input type="password" name="password" id="password" autocomplete="new-password" aria-invalid="<%= errors.has('passwordError') %>" aria-describedby="passwordError" required>
+						<input type="password" name="password" id="password" 
+						autocomplete="new-password"
+						minlength="8" 
+                        maxlength="128"
+                        pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[\p{P}\p{S}]).{8,128}"
+						aria-invalid="<%= errors.has('passwordError') %>" aria-describedby="passwordError" required>
 						<p class="field-error" id="passwordError" role="alert"><%= errors.get('passwordError') %></p>
 					</div>
 					<div class="form-field">
 						<label for="password2">Confirm password *</label>
-						<input type="password" name="password2" id="password2" autocomplete="new-password" aria-invalid="<%= errors.has('password2Error') %>" aria-describedby="password2Error" required>
+						<input type="password" name="password2" id="password2" 
+						autocomplete="new-password"
+						minlength="8" 
+                        maxlength="128"
+                        pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[\p{P}\p{S}]).{8,128}" 
+						aria-invalid="<%= errors.has('password2Error') %>" aria-describedby="password2Error" required>
 						<p class="field-error" id="password2Error" role="alert"><%= errors.get('password2Error') %></p>
 					</div>
 					<div class="form-field">

@@ -26,7 +26,7 @@
                 </dl>    
                 <dl>
                     <div>                    
-                        <button 
+                        <button <%# Follow button; (update state without reloading the page) %>
                             class="button" type="button" id="follow-button" 
                             data-url="/user/profile/<%= profile.id %>/follow"
                             value="<%= isFollower ? 'unfollow' : 'follow' %>"
